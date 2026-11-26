@@ -10,7 +10,12 @@
       "cierre_previsto": "2026-11-28",
       "cerrado_el": "2026-11-19 13:59 UTC",
       "archivo_js": "torneos/2026.js",
-      "archivo_json": "torneos/2026.json"
+      "archivo_json": "torneos/2026.json",
+      "campeones": {
+        "oro":    { "equipo": "05", "nombre": "Funaro",    "color": "#DC8C28" },
+        "plata":  { "equipo": "08", "nombre": "Iribarren", "color": "#BA7517" },
+        "bronce": { "equipo": "15", "nombre": "Ruiz Diaz", "color": "#85B7EB" }
+      }
     }
   ]
 }
