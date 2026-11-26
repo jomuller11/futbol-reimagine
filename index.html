@@ -15,6 +15,80 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Banner "Torneo finalizado" (visible solo cuando meta.activo === null) */
+    .torneo-fin {
+      background: linear-gradient(135deg, #FFF8E1 0%, #FBEED1 100%);
+      border: 0.5px solid #E8D59A;
+      border-radius: var(--radius-xl);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .torneo-fin .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8A6400;
+      margin-bottom: 4px;
+    }
+    .torneo-fin .title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3A2A00;
+      letter-spacing: -0.2px;
+    }
+    .torneo-fin .champs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .torneo-fin .champ {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #3A2A00;
+      font-weight: 600;
+    }
+    .torneo-fin .champ .dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+    }
+    .torneo-fin .champ .tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #8A6400;
+    }
+    .torneo-fin-main { flex: 1 1 320px; }
+    .torneo-fin .cta {
+      background: #8A6400;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .torneo-fin .cta:hover { background: #6E5000; }
+    @media (max-width: 520px) {
+      .torneo-fin { padding: 16px; }
+      .torneo-fin .cta { width: 100%; text-align: center; }
+    }
+  </style>
 </head>
 <body>
 
@@ -33,6 +107,7 @@
         <a href="equipos.html">Equipos</a>
         <a href="estadisticas.html" class="nav-primary">Estadísticas</a>
         <a href="bracket.html" class="nav-primary">Copa Final</a>
+        <a href="palmares.html" class="nav-primary">Palmarés</a>
       </nav>
       <button class="mobile-toggle" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
     </div>
@@ -40,6 +115,11 @@
 
   <main class="page">
     <div class="container">
+
+      <!-- Banner "Torneo finalizado": se rellena desde data/torneo-meta.json
+           cuando no hay torneo activo (meta.activo === null). Si hay uno
+           en curso, queda invisible y la home se ve como siempre. -->
+      <div id="torneo-finalizado-banner" hidden></div>
 
       <section class="hero">
         <div class="hero-inner">
@@ -132,6 +212,55 @@
   <script src="js/site.js"></script>
   <script src="js/bracket-logic.js"></script>
   <script>
+    // ======== Banner "Torneo finalizado" ========
+    // Si meta.activo === null, mostramos el banner con el último campeón de
+    // cada copa y link al palmarés. El resto de la home (posiciones, última
+    // fecha, etc.) sigue dibujándose con torneo.js, que queda congelado en
+    // el último estado del torneo cerrado hasta que arranque el próximo.
+    (async () => {
+      try {
+        const meta = await fetch('data/torneo-meta.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+        if (!meta || meta.activo !== null) return;
+        const ult = (meta.cerrados || []).slice().sort((a,b) => (b.año||0) - (a.año||0))[0];
+        if (!ult) return;
+
+        const esc = s => (s || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+        const camp = ult.campeones || {};
+        const chip = (k, meta) => {
+          const c = camp[k]; if (!c) return '';
+          return `
+            <span class="champ">
+              <span class="dot" style="background:${c.color || '#888'};">${esc(c.equipo)}</span>
+              <span><span class="tag">${meta}</span> ${esc(c.nombre || c.equipo)}</span>
+            </span>`;
+        };
+
+        const el = document.getElementById('torneo-finalizado-banner');
+        el.className = 'torneo-fin';
+        el.innerHTML = `
+          <div class="torneo-fin-main">
+            <div class="eyebrow">🏆 Temporada finalizada</div>
+            <div class="title">${esc(ult.nombre || 'Torneo ' + ult.año)}</div>
+            <div class="champs">
+              ${chip('oro',    'Oro')}
+              ${chip('plata',  'Plata')}
+              ${chip('bronce', 'Bronce')}
+            </div>
+          </div>
+          <a class="cta" href="palmares.html">Ver palmarés →</a>
+        `;
+        el.hidden = false;
+
+        // Alinear el hero con el estado "sin torneo activo"
+        const tag = document.getElementById('hero-tag');
+        if (tag) tag.textContent = `Temporada ${ult.año} · Finalizada`;
+      } catch (e) {
+        // best effort: si falla, el banner queda oculto y la home sigue normal
+        console.warn('torneo-meta no disponible', e);
+      }
+    })();
+    // ============================================
+
     const proximaTxt = STATS_GLOBALES.proximaFecha
       ? `Próxima: Fecha ${STATS_GLOBALES.proximaFecha} · ${STATS_GLOBALES.proximaFechaTexto}`
       : 'Fase regular finalizada';

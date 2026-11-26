@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palmarés · Papi Fútbol San José Morón</title>
+  <meta name="description" content="Palmarés histórico del torneo Papi Fútbol San José Morón. Campeones y destacados por temporada.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Papi Fútbol San José Morón">
+  <meta property="og:title" content="Palmarés · Papi Fútbol San José Morón">
+  <meta property="og:description" content="Campeones y destacados por temporada.">
+  <meta property="og:url" content="https://jomuller11.github.io/futbol-reimagine/palmares.html">
+  <meta property="og:image" content="https://jomuller11.github.io/futbol-reimagine/logo.png">
+  <meta property="og:locale" content="es_AR">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ------- Palmarés ------- */
+    .palmares-intro {
+      text-align: center;
+      padding: 20px 0 28px 0;
+    }
+    .palmares-intro h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.5px;
+    }
+    .palmares-intro p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Card de un torneo (una por temporada cerrada) */
+    .torneo-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .torneo-head {
+      padding: 22px 28px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--surface) 100%);
+      border-bottom: 0.5px solid var(--border);
+    }
+    .torneo-head h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .torneo-head .meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+    .torneo-head .badge-fin {
+      background: rgba(34,139,70,0.1);
+      color: #1E7A3B;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border: 0.5px solid rgba(34,139,70,0.3);
+    }
+
+    /* Grid de 3 copas */
+    .copas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    @media (max-width: 860px) {
+      .copas-grid { grid-template-columns: 1fr; }
+    }
+
+    .copa-block {
+      background: var(--surface);
+      padding: 24px 22px 20px 22px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .copa-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .copa-tag.oro    { background: #FFF4D6; color: #8A6400; border: 0.5px solid #F0D47A; }
+    .copa-tag.plata  { background: #F1EFE8; color: #5F5A4D; border: 0.5px solid #C8C4B5; }
+    .copa-tag.bronce { background: #FAECE7; color: #7A3F22; border: 0.5px solid #D6A581; }
+
+    .campeon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .campeon-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,0.14), 0 6px 14px rgba(0,0,0,0.08);
+    }
+    .campeon-trofeo {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .campeon-nombre {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .campeon-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .podio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .podio-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      background: var(--bg);
+      border: 0.5px solid transparent;
+      color: inherit;
+      text-decoration: none;
+    }
+    .podio-row:hover {
+      border-color: var(--border);
+    }
+    .podio-row .puesto {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+    .podio-row .nombre {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .podio-row .pen-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #FFF4D6;
+      color: #8A6400;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      border: 0.5px solid #F0D47A;
+    }
+
+    /* Puestos 5°-8° compactos */
+    .puestos-outros {
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 0.5px dashed var(--border);
+      font-size: 11px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+      text-align: center;
+    }
+    .puestos-outros .label {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    /* Destacados individuales */
+    .destacados {
+      padding: 20px 28px 22px 28px;
+      border-top: 0.5px solid var(--border);
+      background: var(--bg);
+    }
+    .destacados-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    .destacados-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .destacado {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .destacado .ico {
+      width: 36px;
+      height: 36px;
+      background: var(--bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .destacado .info { min-width: 0; }
+    .destacado .k {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-tertiary);
+    }
+    .destacado .v {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .destacado .sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .torneo-footer {
+      padding: 16px 28px;
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      justify-content: center;
+    }
+    .torneo-footer a {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .torneo-footer a:hover { text-decoration: underline; }
+
+    /* Estado vacío */
+    .palmares-empty {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-xl);
+      color: var(--text-secondary);
+    }
+    .palmares-empty h3 { margin: 0 0 8px 0; font-size: 16px; color: var(--text); }
+    .palmares-empty p { margin: 0; font-size: 13px; max-width: 420px; margin-left: auto; margin-right: auto; }
+
+    @media (max-width: 640px) {
+      .torneo-head { padding: 18px 20px; }
+      .torneo-head h2 { font-size: 20px; }
+      .destacados { padding: 18px 20px; }
+      .torneo-footer { padding: 14px 20px; }
+      .copa-block { padding: 20px 16px 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-logo"></div>
+        <div class="brand-text">
+          <div class="brand-name">Papi Fútbol</div>
+          <div class="brand-sub">Colegio Marista San José · Morón</div>
+        </div>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav-primary">Inicio</a>
+        <a href="fixture.html" class="nav-primary">Fixture</a>
+        <a href="equipos.html" class="nav-primary">Equipos</a>
+        <a href="estadisticas.html" class="nav-primary">Estadísticas</a>
+        <a href="bracket.html" class="nav-primary">Copa Final</a>
+        <a href="palmares.html" class="active nav-primary">Palmarés</a>
+      </nav>
+      <button class="mobile-toggle" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+
+      <div class="palmares-intro">
+        <h1>Palmarés</h1>
+        <p>Campeones y destacados de cada temporada del torneo.</p>
+      </div>
+
+      <div id="palmares-slot">
+        <p style="text-align:center; padding:40px; color:var(--text-secondary);">Cargando…</p>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand-logo small"></div>
+        <div>
+          <div style="font-weight: 600; color: var(--text);">Papi Fútbol Morón</div>
+          <div>Colegio Marista San José</div>
+        </div>
+      </div>
+      <div class="footer-social">
+        <a href="https://www.facebook.com/papifutbolmoron" title="Facebook">f</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/penales.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/bracket-logic.js"></script>
+  <script>
+    // ============================================================
+    // CARGA DEL PALMARÉS
+    // ============================================================
+    // Palmares.html lee data/torneo-meta.json para saber qué torneos están
+    // cerrados y para cada uno carga data/torneos/{slug}.json (snapshot
+    // inmutable de ese torneo). Resolvemos el bracket contra el snapshot
+    // inyectando FIXTURE y POSICIONES como globals antes de llamar a
+    // resolverBracket() de bracket-logic.js.
+
+    const COPA_META_UI = {
+      oro:    { label: 'Copa de Oro',    short: 'Oro',    trofeo: '🏆', cssClass: 'oro'    },
+      plata:  { label: 'Copa de Plata',  short: 'Plata',  trofeo: '🥈', cssClass: 'plata'  },
+      bronce: { label: 'Copa de Bronce', short: 'Bronce', trofeo: '🥉', cssClass: 'bronce' }
+    };
+
+    function escapeHtml(s) {
+      return (s || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+    }
+
+    function formatearFecha(iso) {
+      // iso: "2026-03-14" o "2026-11-19 13:59 UTC"
+      if (!iso) return '';
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return iso;
+      const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      return `${parseInt(m[3])} ${meses[parseInt(m[2])-1]} ${m[1]}`;
+    }
+
+    // Puestos 1-8 a partir de los 4 finales F12/F34/F56/F78 (ganador = top, perdedor = bot)
+    function calcularPodio(bracket) {
+      const podio = {};
+      const finales = bracket.finales || {};
+      const map = { F12: [1,2], F34: [3,4], F56: [5,6], F78: [7,8] };
+      for (const [id, [top, bot]] of Object.entries(map)) {
+        const f = finales[id]; if (!f) continue;
+        if (f.ganador) {
+          podio[top] = { equipo: f.ganador, penales: !!f.penales };
+          podio[bot] = { equipo: (f.ganador === f.equipoL ? f.equipoV : f.equipoL), penales: false };
+        } else {
+          // sin resolver — dejamos ambos en blanco
+          if (f.equipoL) podio[top] = { equipo: f.equipoL, penales: false, sinResolver: true };
+          if (f.equipoV) podio[bot] = { equipo: f.equipoV, penales: false, sinResolver: true };
+        }
+      }
+      return podio;
+    }
+
+    function renderCopa(snap, copa, bracket) {
+      const meta = COPA_META_UI[copa];
+      const podio = calcularPodio(bracket);
+      const campeon = podio[1];
+      const equipos = snap.equipos;
+      const colores = snap.colores_equipos || {};
+
+      function nombreEq(id) { return equipos[id]?.nombre || id; }
+      function colorEq(id)  { return colores[id] || '#888'; }
+      function enlaceEq(id) {
+        // El id solo resuelve al equipo del torneo activo. Si el torneo está
+        // cerrado, el link sigue siendo útil para ver el histórico mientras
+        // esos ids aún viven en el data activo (el scraper queda en pausa).
+        return id ? `equipo.html?id=${id}` : '#';
+      }
+
+      // 1°-4° con nombres y link
+      const top4Html = [1,2,3,4].map(p => {
+        const slot = podio[p];
+        if (!slot?.equipo) return `
+          <div class="podio-row" style="opacity:0.5;">
+            <span class="puesto">${p}°</span>
+            <span class="nombre">—</span>
+          </div>`;
+        const penTag = slot.penales ? ' <span class="pen-tag">pen.</span>' : '';
+        return `
+          <a class="podio-row" href="${enlaceEq(slot.equipo)}">
+            <span class="puesto">${p}°</span>
+            <span class="nombre">${escapeHtml(nombreEq(slot.equipo))}${penTag}</span>
+          </a>`;
+      }).join('');
+
+      // 5°-8° compactos
+      const otros = [5,6,7,8].map(p => {
+        const slot = podio[p];
+        return slot?.equipo ? `${p}° ${escapeHtml(nombreEq(slot.equipo))}` : '';
+      }).filter(Boolean).join(' · ');
+
+      return `
+        <div class="copa-block">
+          <span class="copa-tag ${meta.cssClass}">${meta.label}</span>
+          ${campeon?.equipo ? `
+            <div class="campeon-wrap">
+              <div class="campeon-avatar" style="background:${colorEq(campeon.equipo)};">${escapeHtml(campeon.equipo)}</div>
+              <div class="campeon-label">${meta.trofeo} Campeón</div>
+              <div class="campeon-nombre">${escapeHtml(nombreEq(campeon.equipo))}${campeon.penales ? ' <span class="pen-tag">pen.</span>' : ''}</div>
+            </div>
+          ` : `
+            <div class="campeon-wrap" style="opacity:0.5;">
+              <div class="campeon-avatar" style="background:var(--bg); color:var(--text-tertiary);">?</div>
+              <div class="campeon-label">Sin definir</div>
+            </div>
+          `}
+          <div class="podio-list">${top4Html}</div>
+          ${otros ? `<div class="puestos-outros"><span class="label">Puestos 5-8</span>${escapeHtml(otros)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderDestacados(snap) {
+      const g = snap.goleadores?.[0];
+      const v = snap.valla?.[0];
+      const fp = snap.fairplay?.[0];
+      const equipos = snap.equipos;
+      const items = [];
+      if (g) items.push(`
+        <div class="destacado">
+          <div class="ico">⚽</div>
+          <div class="info">
+            <div class="k">Goleador del torneo</div>
+            <div class="v">${escapeHtml(g.nombre)}</div>
+            <div class="sub">${g.goles} goles · ${escapeHtml(equipos[g.equipo]?.nombre || g.equipo)}</div>
+          </div>
+        </div>
+      `);
+      if (v) items.push(`
+        <div class="destacado">
+          <div class="ico">🛡️</div>
+          <div class="info">
+            <div class="k">Valla menos vencida</div>
+            <div class="v">${escapeHtml(v.arquero)}</div>
+            <div class="sub">${v.gc} goles recibidos · ${escapeHtml(equipos[v.equipo]?.nombre || v.equipo)}</div>
+          </div>
+        </div>
+      `);
+      if (fp) items.push(`
+        <div class="destacado">
+          <div class="ico">🤝</div>
+          <div class="info">
+            <div class="k">Fair Play</div>
+            <div class="v">${escapeHtml(equipos[fp.equipo]?.nombre || fp.equipo)}</div>
+            <div class="sub">${fp.puntos} pt${fp.puntos===1?'':'s'} · 🟨 ${fp.amarillas} · 🟦 ${fp.azules} · 🟥 ${fp.rojas}</div>
+          </div>
+        </div>
+      `);
+      if (items.length === 0) return '';
+      return `
+        <div class="destacados">
+          <div class="destacados-title">Destacados individuales</div>
+          <div class="destacados-grid">${items.join('')}</div>
+        </div>
+      `;
+    }
+
+    function renderTorneo(metaTorneo, snap) {
+      // Inyectamos los datos del snapshot como globals para que las funciones
+      // de bracket-logic.js (que usan FIXTURE/POSICIONES globales) resuelvan
+      // los cruces de este torneo específico.
+      globalThis.FIXTURE = snap.fixture;
+      globalThis.POSICIONES = snap.posiciones;
+
+      const brackets = {};
+      for (const copa of ['oro', 'plata', 'bronce']) {
+        try { brackets[copa] = resolverBracket(copa); }
+        catch (e) { console.error(`resolver ${copa}:`, e); brackets[copa] = null; }
+      }
+
+      const inicio = formatearFecha(metaTorneo.inicio);
+      const cerradoEl = formatearFecha(metaTorneo.cerrado_el);
+      const rango = [inicio, cerradoEl].filter(Boolean).join(' — ');
+
+      const copasHtml = ['oro','plata','bronce'].map(c =>
+        brackets[c] ? renderCopa(snap, c, brackets[c]) : `<div class="copa-block"><em>Sin datos</em></div>`
+      ).join('');
+
+      return `
+        <article class="torneo-card">
+          <header class="torneo-head">
+            <div>
+              <h2>${escapeHtml(metaTorneo.nombre || `Torneo ${metaTorneo.año}`)}</h2>
+              ${rango ? `<div class="meta">${rango}</div>` : ''}
+            </div>
+            <span class="badge-fin">Finalizado</span>
+          </header>
+          <div class="copas-grid">${copasHtml}</div>
+          ${renderDestacados(snap)}
+          <div class="torneo-footer">
+            <a href="bracket.html${metaTorneo.slug ? '?torneo=' + metaTorneo.slug : ''}">Ver bracket completo →</a>
+          </div>
+        </article>
+      `;
+    }
+
+    async function cargarPalmares() {
+      const slot = document.getElementById('palmares-slot');
+      try {
+        const meta = await fetch('data/torneo-meta.json').then(r => {
+          if (!r.ok) throw new Error('No se pudo leer torneo-meta.json');
+          return r.json();
+        });
+        const cerrados = (meta.cerrados || []).slice().sort(
+          (a, b) => (b.año || 0) - (a.año || 0)
+        );
+        if (cerrados.length === 0) {
+          slot.innerHTML = `
+            <div class="palmares-empty">
+              <h3>Todavía no hay torneos cerrados</h3>
+              <p>Cuando se cierre el primer torneo, los campeones y destacados aparecen acá.</p>
+            </div>
+          `;
+          return;
+        }
+        const htmls = [];
+        for (const t of cerrados) {
+          const snap = await fetch(`data/${t.archivo_json || 'torneos/' + t.slug + '.json'}`).then(r => {
+            if (!r.ok) throw new Error('No se pudo leer snapshot de ' + t.slug);
+            return r.json();
+          });
+          htmls.push(renderTorneo(t, snap));
+        }
+        slot.innerHTML = htmls.join('');
+      } catch (e) {
+        console.error(e);
+        slot.innerHTML = `
+          <div class="palmares-empty">
+            <h3>No pudimos cargar el palmarés</h3>
+            <p>${escapeHtml(e.message || String(e))}</p>
+          </div>
+        `;
+      }
+    }
+
+    cargarPalmares();
+    renderTabBar('');
+  </script>
+
+</body>
+</html>
