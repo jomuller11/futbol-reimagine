@@ -110,3 +110,92 @@ function renderTabBar(active) {
   document.body.appendChild(nav);
   document.body.classList.add('has-tabbar');
 }
+
+// ============================================================
+// App en el teléfono: service worker + aviso "Instalá la app"
+// ============================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  pedidoInstalar = e;
+  mostrarInstalar();
+});
+window.addEventListener('appinstalled', () => {
+  pedidoInstalar = null;
+  const b = document.getElementById('instalar-app');
+  if (b) b.remove();
+});
+
+function esApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function esIOS() {
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+function instalarDescartado() {
+  try {
+    const t = Number(localStorage.getItem('instalarDescartado') || 0);
+    return Date.now() - t < 30 * 24 * 3600 * 1000; // vuelve a ofrecerlo al mes
+  } catch (_) { return false; }
+}
+
+const ICONO_COMPARTIR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+
+function mostrarInstalar() {
+  if (esApp() || instalarDescartado()) return;
+  // Solo en la home y en teléfonos/tablets.
+  const enHome = /(^|\/)(index\.html)?$/.test(location.pathname);
+  if (!enHome || !window.matchMedia('(pointer: coarse)').matches) return;
+  const cont = document.querySelector('main.page .container');
+  if (!cont) return;
+
+  let cuerpo;
+  if (pedidoInstalar) {
+    cuerpo = '<p class="instalar-texto">Tené el fixture, las posiciones y los resultados a un toque, como cualquier app.</p>' +
+      '<button type="button" class="btn btn-primary instalar-btn" id="instalar-si">Instalar</button>';
+  } else if (esIOS()) {
+    cuerpo = '<p class="instalar-texto">Tocá ' + ICONO_COMPARTIR + ' <strong>Compartir</strong> abajo en Safari y después <strong>Agregar a inicio</strong>.</p>';
+  } else {
+    cuerpo = '<p class="instalar-texto">Abrí el menú del navegador (<strong>⋮</strong>) y elegí <strong>Agregar a la pantalla de inicio</strong> o <strong>Instalar app</strong>.</p>';
+  }
+
+  let b = document.getElementById('instalar-app');
+  if (!b) {
+    b = document.createElement('section');
+    b.id = 'instalar-app';
+    b.className = 'instalar';
+    b.setAttribute('aria-label', 'Instalar la app');
+    cont.insertBefore(b, cont.firstChild);
+  }
+  b.innerHTML =
+    '<img src="icons/icon-192.png" alt="" class="instalar-icono" width="44" height="44">' +
+    '<div class="instalar-main"><div class="instalar-titulo">Llevá el torneo en tu teléfono</div>' + cuerpo + '</div>' +
+    '<button type="button" class="instalar-cerrar" id="instalar-no" aria-label="Ahora no">×</button>';
+
+  const si = document.getElementById('instalar-si');
+  if (si) si.addEventListener('click', async () => {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    await pedidoInstalar.userChoice.catch(() => null);
+    pedidoInstalar = null;
+    b.remove();
+  });
+  document.getElementById('instalar-no').addEventListener('click', () => {
+    try { localStorage.setItem('instalarDescartado', String(Date.now())); } catch (_) {}
+    b.remove();
+  });
+}
+
+// iPhone y otros navegadores no avisan: se muestra con las instrucciones.
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => { if (!pedidoInstalar) mostrarInstalar(); }, esIOS() ? 0 : 2500);
+});
