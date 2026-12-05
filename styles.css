@@ -2247,3 +2247,47 @@ a.ficha-team:hover .ficha-team-name {
   .copa-card-head { flex-direction: column; align-items: flex-start; }
   .copa-card-head .copa-status { align-self: flex-start; }
 }
+
+/* ============================================
+   AVISO "INSTALÁ LA APP" (solo en la home, en teléfonos)
+   ============================================ */
+.instalar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--primary-light);
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 14px 14px 14px 16px;
+  margin-bottom: 20px;
+}
+.instalar-icono {
+  flex: none;
+  border-radius: 50%;
+}
+.instalar-main { flex: 1 1 auto; min-width: 0; }
+.instalar-titulo {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.instalar-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.instalar-btn { margin-top: 10px; }
+.instalar-cerrar {
+  flex: none;
+  background: none;
+  border: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  padding: 4px 6px;
+  min-width: 36px;
+  min-height: 36px;
+  cursor: pointer;
+}

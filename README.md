@@ -25,7 +25,7 @@ Morón, con **actualización automática** de datos desde el sitio oficial.
                                           ▼
                                  ┌──────────────────┐
                                  │  Prototipo HTML  │
-                                 │  (GitHub Pages)  │
+                                 │  (Vercel)        │
                                  └──────────────────┘
 ```
 
@@ -120,3 +120,18 @@ incluir ese dato.
 - Diseño 100% responsive
 - El scraper es respetuoso: 2s entre requests, 4 corridas por día, User-Agent
   identificable
+
+## Publicación
+
+El sitio se publica en **https://papifutbol.vercel.app** (proyecto `papifutbol` en
+Vercel, mismo equipo que el admin). Cada push a `main` —incluidos los commits del
+scraper— se publica solo. `vercel.json` define los encabezados del service worker y
+de `data/`; `.vercelignore` deja afuera el scraper.
+
+La dirección vieja de GitHub Pages sigue funcionando por ahora.
+
+## App en el teléfono
+
+El sitio se puede instalar como app (`manifest.webmanifest`, `icons/`, `sw.js`).
+Si cambian páginas, estilos o scripts, subir `VERSION` en `sw.js` para que los
+teléfonos tomen la versión nueva enseguida.
