@@ -112,6 +112,87 @@ function renderTabBar(active) {
 }
 
 // ============================================================
+// Menú del teléfono: hoja desde abajo con todas las secciones.
+// Se arma con los links del <nav> de cada página, fuera del header y
+// con position: fixed, para que nada lo tape (en la app instalada el
+// desplegable viejo quedaba debajo del contenido).
+// ============================================================
+const MENU_ICONS = {
+  'index.html': TABBAR_ICONS.inicio,
+  'fixture.html': TABBAR_ICONS.fixture,
+  'equipos.html': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L19 6 V11 C19 15.5 16 19 12 21 C8 19 5 15.5 5 11 V6 Z"></path></svg>',
+  'estadisticas.html': TABBAR_ICONS.stats,
+  'bracket.html': TABBAR_ICONS.copa,
+  'palmares.html': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"></circle><path d="M9 13.5 L7.5 21 L12 18.5 L16.5 21 L15 13.5"></path></svg>',
+};
+
+function armarMenuMovil() {
+  const boton = document.querySelector('.mobile-toggle');
+  const nav = document.getElementById('nav');
+  if (!boton || !nav || document.getElementById('menu-hoja')) return;
+
+  const pagina = (location.pathname.split('/').pop() || 'index.html');
+  const secciones = [...nav.querySelectorAll('a')].map(a => {
+    const href = a.getAttribute('href');
+    const on = href === pagina;
+    return `<a href="${href}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>` +
+      `<span class="ico">${MENU_ICONS[href] || ''}</span>${a.textContent.trim()}</a>`;
+  }).join('');
+  const stats = [
+    ['goleadores', 'Goleadores'],
+    ['fairplay', 'Fair Play'],
+    ['valla', 'Valla menos vencida'],
+    ['sanciones', 'Sanciones'],
+  ].map(([tab, txt]) => `<a href="estadisticas.html?tab=${tab}">${txt}</a>`).join('');
+
+  const capa = document.createElement('div');
+  capa.className = 'menu-capa';
+  const hoja = document.createElement('div');
+  hoja.className = 'menu-hoja';
+  hoja.id = 'menu-hoja';
+  hoja.setAttribute('role', 'dialog');
+  hoja.setAttribute('aria-modal', 'true');
+  hoja.setAttribute('aria-label', 'Menú');
+  hoja.innerHTML =
+    '<div class="menu-agarre" aria-hidden="true"></div>' +
+    '<div class="menu-cabeza"><span class="menu-titulo">Secciones</span>' +
+    '<button type="button" class="menu-cerrar" aria-label="Cerrar menú">×</button></div>' +
+    `<nav class="menu-grilla" aria-label="Secciones">${secciones}</nav>` +
+    '<div class="menu-titulo" style="margin-bottom:8px">Estadísticas</div>' +
+    `<nav class="menu-lista" aria-label="Estadísticas">${stats}</nav>`;
+  document.body.append(capa, hoja);
+
+  const abrir = () => {
+    document.body.classList.add('menu-abierto');
+    boton.setAttribute('aria-expanded', 'true');
+    hoja.querySelector('.menu-cerrar').focus({ preventScroll: true });
+  };
+  const cerrar = () => {
+    if (!document.body.classList.contains('menu-abierto')) return;
+    document.body.classList.remove('menu-abierto');
+    boton.setAttribute('aria-expanded', 'false');
+    boton.focus({ preventScroll: true });
+  };
+  boton.addEventListener('click', () =>
+    document.body.classList.contains('menu-abierto') ? cerrar() : abrir());
+  capa.addEventListener('click', cerrar);
+  hoja.querySelector('.menu-cerrar').addEventListener('click', cerrar);
+  hoja.addEventListener('click', e => { if (e.target.closest('a')) cerrar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+  // Al volver con el botón "atrás" la página puede venir de la caché con el menú abierto.
+  window.addEventListener('pageshow', () => {
+    document.body.classList.remove('menu-abierto');
+    boton.setAttribute('aria-expanded', 'false');
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', armarMenuMovil);
+} else {
+  armarMenuMovil();
+}
+
+// ============================================================
 // App en el teléfono: service worker + aviso "Instalá la app"
 // ============================================================
 if ('serviceWorker' in navigator) {

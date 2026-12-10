@@ -79,6 +79,10 @@
       color: var(--primary);
       text-decoration: underline;
     }
+    @media (max-width: 640px) {
+      .data-table th, .data-table td { padding: 10px 8px; }
+      .data-table .team-cell { gap: 8px; }
+    }
     .search-box {
       width: 100%;
       max-width: 400px;
@@ -242,7 +246,7 @@
         <a href="bracket.html" class="nav-primary">Copa Final</a>
         <a href="palmares.html" class="nav-primary">Palmarés</a>
       </nav>
-      <button class="mobile-toggle" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+      <button type="button" class="mobile-toggle" aria-label="Menú" aria-controls="menu-hoja" aria-expanded="false">☰</button>
     </div>
   </header>
 
