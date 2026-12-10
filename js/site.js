@@ -112,6 +112,40 @@ function renderTabBar(active) {
 }
 
 // ============================================================
+// Temporadas: las guardadas en el sitio (data/torneo-meta.json, 2026) más
+// las que publica el admin (data/admin/meta.json). Si una está en los dos
+// lados, gana la guardada en el sitio.
+// ============================================================
+async function temporadas() {
+  const leer = (u) => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [fijo, admin] = await Promise.all([leer('data/torneo-meta.json'), leer('data/admin/meta.json')]);
+  const cerradas = ((fijo && fijo.cerrados) || []).map(t => Object.assign({ fuente: 'archivo' }, t));
+  const vistos = new Set(cerradas.map(t => t.slug));
+  for (const t of (admin && admin.torneos) || []) {
+    if (t.estado !== 'finalizado' || vistos.has(t.slug)) continue;
+    cerradas.push(Object.assign({ año: t.anio }, t));
+  }
+  cerradas.sort((a, b) => (b.año || 0) - (a.año || 0));
+  const activo = (admin && admin.activo) || (fijo && fijo.activo) || null;
+  return { activo, cerradas, admin };
+}
+
+// Código público de un jugador por equipo y nombre (solo en torneos del admin).
+function idJugador(equipo, nombre) {
+  if (typeof JUGADORES !== 'object' || !JUGADORES) return null;
+  const j = (JUGADORES[equipo] || []).find(x => x.nombre.toUpperCase() === String(nombre).toUpperCase());
+  return j ? j.id : null;
+}
+
+// Link a la ficha de un jugador: con código público va a su perfil (con
+// historial); si no, a la ficha de esta temporada por nombre.
+function linkJugador(equipo, nombre, id) {
+  return id
+    ? `perfil.html?id=${encodeURIComponent(id)}`
+    : `jugador.html?equipo=${encodeURIComponent(equipo)}&nombre=${encodeURIComponent(nombre)}`;
+}
+
+// ============================================================
 // Menú del teléfono: hoja desde abajo con todas las secciones.
 // Se arma con los links del <nav> de cada página, fuera del header y
 // con position: fixed, para que nada lo tape (en la app instalada el

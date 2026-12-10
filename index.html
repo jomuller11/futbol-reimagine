@@ -214,7 +214,9 @@
     </div>
   </footer>
 
-  <script src="data/torneo.js"></script>
+  <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
+       redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
+  <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
   <script src="data/penales.js"></script>
   <script src="js/site.js"></script>
   <script src="js/bracket-logic.js"></script>
@@ -226,9 +228,15 @@
     // el último estado del torneo cerrado hasta que arranque el próximo.
     (async () => {
       try {
-        const meta = await fetch('data/torneo-meta.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
-        if (!meta || meta.activo !== null) return;
-        const ult = (meta.cerrados || []).slice().sort((a,b) => (b.año||0) - (a.año||0))[0];
+        // Torneo en curso publicado por el admin: no hay banner.
+        if (typeof TORNEO_ACTUAL === 'object' && TORNEO_ACTUAL) {
+          const tag = document.getElementById('hero-tag');
+          if (tag) tag.textContent = `Temporada ${TORNEO_ACTUAL.anio}`;
+          return;
+        }
+        const { activo, cerradas } = await temporadas();
+        if (activo) return;
+        const ult = cerradas[0];
         if (!ult) return;
 
         const esc = s => (s || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -513,7 +521,7 @@
     function miniBracketCard(copa) {
       const meta = COPA_META[copa];
       const resumen = resumenCopa(copa);
-      const cuartos = CRUCES_POR_COPA[copa].map(c => {
+      const cuartos = crucesDe(copa).map(c => {
         const b = resumen.bracket.cuartos[c.id];
         const resuelto = !!b.ganador;
         const idaStr    = b.resultado && b.resultado.ida    ? `${b.resultado.ida.l}-${b.resultado.ida.v}`       : '—';

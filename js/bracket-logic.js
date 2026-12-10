@@ -67,7 +67,12 @@ const COPA_META = {
 
 // -------- Override de penales (archivo data/penales.js) --------
 // Si no está cargado, usamos un objeto vacío para no romper.
-const PENALES_SAFE = (typeof PENALES === 'object' && PENALES) || { cuartos: {}, semis: {}, finales: {} };
+// Si los datos vienen del admin (torneo en curso), traen sus propios penales
+// (y, en cuartos, quién pasa por mejor ubicado): se usan esos y no los del
+// archivo, que son de la temporada 2026.
+const PENALES_SAFE = (typeof PENALES_ADMIN === 'object' && PENALES_ADMIN)
+  || (typeof PENALES === 'object' && PENALES)
+  || { cuartos: {}, semis: {}, finales: {} };
 
 function penalGanador(seccion, copa, cruceId) {
   const key = copa + '-' + cruceId;
@@ -165,9 +170,16 @@ function findResultadoUnico(equipoLocalId, equipoVisitId) {
   };
 }
 
+// Cruces de cuartos de una copa. Torneos publicados por el admin: vienen con
+// los datos (CRUCES_COPA); si no, los fijos de 2026.
+function crucesDe(copa) {
+  const fuente = (typeof CRUCES_COPA === 'object' && CRUCES_COPA) || CRUCES_POR_COPA;
+  return fuente[copa] || [];
+}
+
 // -------- Resolver el bracket completo de una copa --------
 function resolverBracket(copa) {
-  const cruces = CRUCES_POR_COPA[copa] || [];
+  const cruces = crucesDe(copa);
   const seeds  = getSeedsCopa(copa);
   const bracket = { seeds: seeds, cuartos: {}, semis: {}, finales: {} };
 
