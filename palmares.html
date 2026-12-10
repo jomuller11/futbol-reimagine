@@ -425,9 +425,16 @@
       return podio;
     }
 
-    function renderCopa(snap, copa, bracket) {
+    // Temporadas publicadas por el admin: el podio viene calculado (códigos 1° a 8°).
+    function podioDeLista(lista) {
+      const podio = {};
+      (lista || []).forEach((eq, i) => { if (eq) podio[i + 1] = { equipo: eq, penales: false }; });
+      return podio;
+    }
+
+    function renderCopa(snap, copa, bracket, podioListo) {
       const meta = COPA_META_UI[copa];
-      const podio = calcularPodio(bracket);
+      const podio = podioListo || calcularPodio(bracket);
       const campeon = podio[1];
       const equipos = snap.equipos;
       const colores = snap.colores_equipos || {};
@@ -495,7 +502,7 @@
           <div class="ico">⚽</div>
           <div class="info">
             <div class="k">Goleador del torneo</div>
-            <div class="v">${escapeHtml(g.nombre)}</div>
+            <div class="v">${g.id ? `<a href="perfil.html?id=${encodeURIComponent(g.id)}" style="color:inherit;">${escapeHtml(g.nombre)}</a>` : escapeHtml(g.nombre)}</div>
             <div class="sub">${g.goles} goles · ${escapeHtml(equipos[g.equipo]?.nombre || g.equipo)}</div>
           </div>
         </div>
@@ -505,7 +512,7 @@
           <div class="ico">🛡️</div>
           <div class="info">
             <div class="k">Valla menos vencida</div>
-            <div class="v">${escapeHtml(v.arquero)}</div>
+            <div class="v">${v.id ? `<a href="perfil.html?id=${encodeURIComponent(v.id)}" style="color:inherit;">${escapeHtml(v.arquero)}</a>` : escapeHtml(v.arquero)}</div>
             <div class="sub">${v.gc} goles recibidos · ${escapeHtml(equipos[v.equipo]?.nombre || v.equipo)}</div>
           </div>
         </div>
@@ -526,6 +533,30 @@
           <div class="destacados-title">Destacados individuales</div>
           <div class="destacados-grid">${items.join('')}</div>
         </div>
+      `;
+    }
+
+    // Temporada del admin: sus datos (mismo formato que torneo.js) pasados al
+    // formato de los archivos guardados, y el podio que ya viene calculado.
+    function renderTorneoAdmin(metaTorneo, datos) {
+      const snap = {
+        equipos: datos.EQUIPOS, colores_equipos: datos.COLORES_EQUIPOS,
+        goleadores: datos.GOLEADORES, valla: datos.VALLA, fairplay: datos.FAIRPLAY,
+      };
+      const copasHtml = ['oro','plata','bronce'].map(c =>
+        renderCopa(snap, c, null, podioDeLista(metaTorneo.podios && metaTorneo.podios[c]))
+      ).join('');
+      return `
+        <article class="torneo-card">
+          <header class="torneo-head">
+            <div>
+              <h2>${escapeHtml(metaTorneo.nombre || `Torneo ${metaTorneo.año}`)}</h2>
+            </div>
+            <span class="badge-fin">Finalizado</span>
+          </header>
+          <div class="copas-grid">${copasHtml}</div>
+          ${renderDestacados(snap)}
+        </article>
       `;
     }
 
@@ -571,13 +602,8 @@
     async function cargarPalmares() {
       const slot = document.getElementById('palmares-slot');
       try {
-        const meta = await fetch('data/torneo-meta.json').then(r => {
-          if (!r.ok) throw new Error('No se pudo leer torneo-meta.json');
-          return r.json();
-        });
-        const cerrados = (meta.cerrados || []).slice().sort(
-          (a, b) => (b.año || 0) - (a.año || 0)
-        );
+        // Las guardadas en el sitio (2026) y las que publica el admin.
+        const { cerradas: cerrados } = await temporadas();
         if (cerrados.length === 0) {
           slot.innerHTML = `
             <div class="palmares-empty">
@@ -589,6 +615,11 @@
         }
         const htmls = [];
         for (const t of cerrados) {
+          if (t.fuente === 'admin') {
+            const datos = await fetch(`data/admin/${encodeURIComponent(t.slug)}/torneo.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+            if (datos) htmls.push(renderTorneoAdmin(t, datos));
+            continue;
+          }
           const snap = await fetch(`data/${t.archivo_json || 'torneos/' + t.slug + '.json'}`).then(r => {
             if (!r.ok) throw new Error('No se pudo leer snapshot de ' + t.slug);
             return r.json();

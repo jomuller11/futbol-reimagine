@@ -14,3 +14,6 @@ venv/
 
 # Sistema
 Thumbs.db
+
+# Lo sirve el admin (rewrite en vercel.json): un archivo acá taparía esos datos.
+data/admin/

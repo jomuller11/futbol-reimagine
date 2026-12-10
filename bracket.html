@@ -462,7 +462,9 @@
     </div>
   </footer>
 
-  <script src="data/torneo.js"></script>
+  <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
+       redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
+  <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
   <script src="data/penales.js"></script>
   <script src="js/site.js"></script>
   <script src="js/bracket-logic.js"></script>
@@ -633,7 +635,7 @@
       const cont = document.getElementById('bracket-container');
 
       // Sección cuartos
-      const cruces = CRUCES_POR_COPA[copa] || [];
+      const cruces = crucesDe(copa);
       const cuartosHtml = cruces.map(c => {
         const p = bracket.cuartos[c.id];
         return matchCardIdaVuelta(p, {

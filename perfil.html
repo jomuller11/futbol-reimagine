@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil del jugador · Papi Fútbol San José Morón</title>
+  <meta name="description" content="Perfil del jugador: su historial en todas las temporadas del torneo.">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Papi Fútbol San José Morón">
+  <meta property="og:title" content="Jugador · Papi Fútbol San José Morón">
+  <meta property="og:description" content="Perfil del jugador: estadísticas y participación en el torneo.">
+  <meta property="og:url" content="https://papifutbol.vercel.app/perfil.html">
+  <meta property="og:image" content="https://papifutbol.vercel.app/logo.png">
+  <meta property="og:locale" content="es_AR">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="icons/favicon-64.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0F3C5F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Papi Fútbol">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .perfil-hero {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .perfil-avatar {
+      width: 88px; height: 88px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; color: #fff;
+      font-size: 32px; font-weight: 700; letter-spacing: -1px;
+    }
+    .perfil-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; }
+    .perfil-nombre { font-size: 28px; font-weight: 700; line-height: 1.15; margin: 0 0 6px; }
+    .perfil-sub { font-size: 14px; color: var(--text-secondary); }
+    .perfil-titulos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .titulo-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-light); color: var(--accent-dark); }
+    .seg-vista { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; margin: 4px 0 16px; flex-wrap: wrap; }
+    .seg-vista button { border: none; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-secondary); padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+    .seg-vista button.on { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .temporada {
+      background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg);
+      padding: 16px; margin-bottom: 12px;
+    }
+    .temporada-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .temporada-anio { font-size: 20px; font-weight: 700; }
+    .temporada-eq { display: flex; align-items: center; gap: 8px; font-weight: 600; color: inherit; text-decoration: none; }
+    .temporada-copa { margin-left: auto; }
+    .perfil-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .perfil-numeros .stat-card { padding: 12px; }
+    .perfil-numeros .stat-value { font-size: 22px; }
+    .perfil-nota { font-size: 12px; color: var(--text-tertiary); margin-top: 10px; }
+    @media (max-width: 640px) {
+      .perfil-hero { padding: 18px; gap: 14px; }
+      .perfil-avatar { width: 64px; height: 64px; font-size: 24px; }
+      .perfil-nombre { font-size: 22px; }
+      .temporada-cab { flex-wrap: wrap; }
+      .temporada-copa { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-logo"></div>
+        <div class="brand-text">
+          <div class="brand-name">Papi Fútbol</div>
+          <div class="brand-sub">Colegio Marista San José · Morón</div>
+        </div>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav-primary">Inicio</a>
+        <a href="fixture.html" class="nav-primary">Fixture</a>
+        <a href="equipos.html" class="nav-primary">Equipos</a>
+        <a href="estadisticas.html" class="nav-primary">Estadísticas</a>
+        <a href="bracket.html" class="nav-primary">Copa Final</a>
+        <a href="palmares.html" class="nav-primary">Palmarés</a>
+      </nav>
+      <button type="button" class="mobile-toggle" aria-label="Menú" aria-controls="menu-hoja" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div style="margin-bottom: 16px;">
+        <a href="javascript:history.back()" style="font-size: 13px; color: var(--text-secondary); text-decoration: none;">← Volver</a>
+      </div>
+      <div id="perfil">
+        <p style="text-align: center; padding: 40px; color: var(--text-secondary);">Cargando…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand-logo small"></div>
+        <div>
+          <div style="font-weight: 600; color: var(--text);">Papi Fútbol Morón</div>
+          <div>Colegio Marista San José</div>
+        </div>
+      </div>
+      <div class="footer-social">
+        <a href="https://www.facebook.com/papifutbolmoron" title="Facebook">f</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sin data/torneo.js: el perfil calcula cada temporada guardada con su propio archivo. -->
+  <script src="data/penales.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/bracket-logic.js"></script>
+  <script>
+    // ===========================================
+    // PERFIL DEL JUGADOR: total y cada temporada.
+    // Las temporadas del admin vienen en data/admin/jugadores.json; las que
+    // el sitio tiene guardadas (2026) se calculan desde su archivo, con el
+    // nombre con el que figuraba en el plantel.
+    // ===========================================
+    const COPA_TXT = { oro: 'Copa de Oro', plata: 'Copa de Plata', bronce: 'Copa de Bronce' };
+    const esc = s => String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+    const colorOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#888780';
+    const iniciales = n => String(n).replace(/,/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+
+    async function json(u) {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (!r.ok) throw new Error(u);
+      return r.json();
+    }
+
+    // Una temporada guardada en el sitio: goles, tarjetas y valla por nombre + equipo.
+    function lineaArchivo(snap, slug, anio, v) {
+      const N = v.nombre.toUpperCase();
+      const g = (snap.goleadores || []).find(x => x.equipo === v.equipo && x.nombre.toUpperCase() === N);
+      const s = (snap.sanciones || []).find(x => x.equipo === v.equipo && x.jugador.toUpperCase() === N);
+      const a = (snap.valla || []).find(x => x.equipo === v.equipo && x.arquero.toUpperCase() === N);
+      return {
+        slug, anio, equipo: v.equipo,
+        equipoNombre: (snap.equipos && snap.equipos[v.equipo] && snap.equipos[v.equipo].nombre) || v.equipo,
+        color: (snap.colores_equipos && snap.colores_equipos[v.equipo]) || '#888780',
+        pj: null,
+        goles: g ? g.goles : 0,
+        amarillas: s ? s.amarillas : 0, azules: s ? s.azules : 0, rojas: s ? s.rojas : 0,
+        arquero: a ? { pj: null, gc: a.gc } : null,
+        copa: null,
+      };
+    }
+
+    // Puesto final en la copa para las temporadas guardadas (con la misma lógica del palmarés).
+    function puestoArchivo(snap, equipo) {
+      if (typeof resolverBracket !== 'function') return null;
+      const prev = { F: window.FIXTURE, P: window.POSICIONES };
+      try {
+        window.FIXTURE = snap.fixture; window.POSICIONES = snap.posiciones;
+        for (const copa of ['oro', 'plata', 'bronce']) {
+          const b = resolverBracket(copa);
+          const orden = [['F12', 1], ['F34', 3], ['F56', 5], ['F78', 7]];
+          for (const [id, puesto] of orden) {
+            const f = b.finales && b.finales[id];
+            if (!f || !f.ganador) continue;
+            if (f.ganador === equipo) return { copa, puesto };
+            if (f.perdedor === equipo) return { copa, puesto: puesto + 1 };
+          }
+        }
+      } catch (e) { /* sin bracket: sin puesto */ }
+      finally { window.FIXTURE = prev.F; window.POSICIONES = prev.P; }
+      return null;
+    }
+
+    function tarjetaTemporada(t) {
+      const pills = [];
+      if (t.goles > 0) pills.push(`<span class="stat-pill stat-goles">⚽ ${t.goles}</span>`);
+      if (t.amarillas > 0) pills.push(`<span class="stat-pill stat-amarilla">🟨 ${t.amarillas}</span>`);
+      if (t.azules > 0) pills.push(`<span class="stat-pill stat-azul">🟦 ${t.azules}</span>`);
+      if (t.rojas > 0) pills.push(`<span class="stat-pill stat-roja">🟥 ${t.rojas}</span>`);
+      if (t.arquero) pills.push(`<span class="stat-pill stat-valla">🧤 ${t.arquero.gc} GC${t.arquero.pj ? ' en ' + t.arquero.pj + ' PJ' : ''}</span>`);
+      const copa = t.copa
+        ? `<span class="titulo-chip temporada-copa">${t.copa.puesto === 1 ? '🏆 Campeón' : t.copa.puesto + '°'} ${COPA_TXT[t.copa.copa]}</span>`
+        : '';
+      const avatar = `<span class="team-avatar" style="background:${colorOk(t.color)}; width:28px; height:28px; font-size:10px;">${esc(t.equipo)}</span>`;
+      const eq = t.actual
+        ? `<a class="temporada-eq" href="equipo.html?id=${encodeURIComponent(t.equipo)}">${avatar}${esc(t.equipoNombre)}</a>`
+        : `<span class="temporada-eq">${avatar}${esc(t.equipoNombre)}</span>`;
+      return `
+        <article class="temporada">
+          <div class="temporada-cab">
+            <span class="temporada-anio">${esc(t.anio)}</span>
+            ${eq}
+            ${copa}
+          </div>
+          <div class="perfil-numeros">
+            <div class="stat-card"><div class="stat-label">Partidos</div><div class="stat-value">${t.pj ?? '—'}</div></div>
+            <div class="stat-card"><div class="stat-label">Goles</div><div class="stat-value">${t.goles}</div></div>
+            <div class="stat-card"><div class="stat-label">Amarillas</div><div class="stat-value">${t.amarillas}</div></div>
+            <div class="stat-card"><div class="stat-label">Rojas</div><div class="stat-value">${t.rojas}</div></div>
+          </div>
+          ${pills.length ? `<div class="ctx-badges" style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">${pills.join('')}</div>` : ''}
+        </article>`;
+    }
+
+    function totales(ts) {
+      const sum = k => ts.reduce((a, t) => a + (t[k] || 0), 0);
+      const conPj = ts.filter(t => t.pj !== null);
+      return {
+        temporadas: ts.length,
+        pj: conPj.length ? conPj.reduce((a, t) => a + t.pj, 0) : null,
+        pjParcial: conPj.length > 0 && conPj.length < ts.length,
+        goles: sum('goles'), amarillas: sum('amarillas'), azules: sum('azules'), rojas: sum('rojas'),
+        titulos: ts.filter(t => t.copa && t.copa.puesto === 1).map(t => `${t.anio} · ${COPA_TXT[t.copa.copa]}`),
+      };
+    }
+
+    async function cargar() {
+      const cont = document.getElementById('perfil');
+      const id = new URLSearchParams(location.search).get('id') || '';
+      if (!/^[a-z0-9]{10}$/.test(id)) {
+        cont.innerHTML = '<p style="text-align:center; padding:40px;">No encontramos ese jugador. <a href="equipos.html">Ver equipos</a></p>';
+        return;
+      }
+      let datos;
+      try { datos = await json('data/admin/jugadores.json'); }
+      catch (e) {
+        cont.innerHTML = '<p style="text-align:center; padding:40px;">No pudimos cargar el perfil. Probá de nuevo en un rato.</p>';
+        return;
+      }
+      const j = (datos.jugadores || []).find(x => x.id === id);
+      if (!j) {
+        cont.innerHTML = '<p style="text-align:center; padding:40px;">No encontramos ese jugador. <a href="equipos.html">Ver equipos</a></p>';
+        return;
+      }
+
+      // Temporadas guardadas en el sitio (2026): desde su archivo.
+      const { cerradas, admin } = await temporadas();
+      const actual = admin && admin.activo ? admin.activo.slug : null;
+      const lista = (j.temporadas || []).map(t => Object.assign({}, t, { actual: t.slug === actual }));
+      for (const v of j.vinculos || []) {
+        const meta = cerradas.find(c => c.slug === v.slug && c.fuente === 'archivo');
+        if (!meta) continue;
+        try {
+          const snap = await json(`data/${meta.archivo_json || 'torneos/' + v.slug + '.json'}`);
+          const linea = lineaArchivo(snap, v.slug, meta.año, v);
+          linea.copa = puestoArchivo(snap, v.equipo);
+          lista.push(linea);
+        } catch (e) { /* esa temporada no se pudo leer: se omite */ }
+      }
+      lista.sort((a, b) => b.anio - a.anio);
+      const tot = totales(lista);
+      const ult = lista[0];
+      const color = colorOk(ult && ult.color);
+      document.title = `${j.nombre} · Papi Fútbol San José Morón`;
+
+      const vista = (sel) => sel === 'todo'
+        ? lista.map(tarjetaTemporada).join('')
+        : tarjetaTemporada(lista.find(t => String(t.anio) === sel));
+
+      cont.innerHTML = `
+        <section class="perfil-hero">
+          <div class="perfil-avatar" style="background:${color};">${esc(iniciales(j.nombre))}</div>
+          <div style="min-width:0;">
+            <div class="perfil-eyebrow">Jugador · ${tot.temporadas} temporada${tot.temporadas === 1 ? '' : 's'}</div>
+            <h1 class="perfil-nombre">${esc(j.nombre)}</h1>
+            ${ult ? `<div class="perfil-sub">${ult.anio}: ${esc(ult.equipoNombre)}</div>` : ''}
+            ${tot.titulos.length ? `<div class="perfil-titulos">${tot.titulos.map(x => `<span class="titulo-chip">🏆 ${esc(x)}</span>`).join('')}</div>` : ''}
+          </div>
+        </section>
+
+        <h2 class="section-title" style="margin: 0 0 10px;">En todo el torneo</h2>
+        <div class="perfil-numeros" style="margin-bottom: 20px;">
+          <div class="stat-card"><div class="stat-label">Partidos</div><div class="stat-value">${tot.pj ?? '—'}${tot.pjParcial ? '*' : ''}</div></div>
+          <div class="stat-card"><div class="stat-label">Goles</div><div class="stat-value">${tot.goles}</div></div>
+          <div class="stat-card"><div class="stat-label">Amarillas</div><div class="stat-value">${tot.amarillas}</div></div>
+          <div class="stat-card"><div class="stat-label">Rojas</div><div class="stat-value">${tot.rojas}</div></div>
+        </div>
+        ${tot.pjParcial ? '<p class="perfil-nota">* Partidos jugados solo de las temporadas cargadas desde el sistema nuevo.</p>' : ''}
+
+        <h2 class="section-title" style="margin: 8px 0 10px;">Por temporada</h2>
+        ${lista.length > 1 ? `<div class="seg-vista" role="tablist">
+          <button type="button" class="on" data-v="todo" role="tab" aria-selected="true">Todas</button>
+          ${lista.map(t => `<button type="button" data-v="${esc(t.anio)}" role="tab" aria-selected="false">${esc(t.anio)}</button>`).join('')}
+        </div>` : ''}
+        <div id="temporadas">${vista('todo')}</div>
+      `;
+      cont.querySelectorAll('.seg-vista button').forEach(b => b.addEventListener('click', () => {
+        cont.querySelectorAll('.seg-vista button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+        document.getElementById('temporadas').innerHTML = vista(b.dataset.v);
+      }));
+    }
+
+    renderTabBar('');
+    cargar();
+  </script>
+</body>
+</html>

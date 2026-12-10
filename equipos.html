@@ -90,7 +90,9 @@
     </div>
   </footer>
 
-  <script src="data/torneo.js"></script>
+  <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
+       redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
+  <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
   <script src="js/site.js"></script>
   <script>
     function renderEquipos(zonaNum, contenedorId) {

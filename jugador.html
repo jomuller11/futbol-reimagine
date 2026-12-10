@@ -431,7 +431,9 @@
     </div>
   </footer>
 
-  <script src="data/torneo.js"></script>
+  <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
+       redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
+  <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
   <script src="js/site.js"></script>
   <script>
     // ===========================================
@@ -446,6 +448,15 @@
     const params      = new URLSearchParams(window.location.search);
     const equipoId    = params.get('equipo');
     const nombreQuery = params.get('nombre') || '';
+
+    // Si el jugador tiene perfil (torneos del admin), su historial está ahí.
+    (function () {
+      const id = idJugador(equipoId, nombreQuery);
+      if (!id) return;
+      const volver = document.querySelector('main .container > div');
+      if (volver) volver.insertAdjacentHTML('beforeend',
+        ` · <a href="perfil.html?id=${encodeURIComponent(id)}" style="font-size: 13px; font-weight: 600;">Ver su historial en todas las temporadas →</a>`);
+    })();
 
     function normalizarNombre(s) {
       return (s || '')
