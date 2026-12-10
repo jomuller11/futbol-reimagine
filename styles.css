@@ -167,6 +167,8 @@ img {
 
 .mobile-toggle {
   display: none;
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: none;
   padding: 8px;
@@ -1330,19 +1332,6 @@ a.ficha-team:hover .ficha-team-name {
   .mobile-toggle {
     display: block;
   }
-  .nav.open {
-    display: flex;
-    position: absolute;
-    top: 100%;
-    right: 20px;
-    background: var(--surface);
-    flex-direction: column;
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 8px;
-    box-shadow: var(--shadow-md);
-    min-width: 180px;
-  }
 }
 
 @media (max-width: 820px) {
@@ -1453,10 +1442,6 @@ a.ficha-team:hover .ficha-team-name {
   }
   body.has-tabbar .footer {
     padding-bottom: 72px;
-  }
-  /* El menú hamburguesa queda para lo secundario */
-  .nav.open a.nav-primary {
-    display: none;
   }
 }
 
@@ -2290,4 +2275,176 @@ a.ficha-team:hover .ficha-team-name {
   min-width: 36px;
   min-height: 36px;
   cursor: pointer;
+}
+
+/* ============================================
+   MENÚ DEL TELÉFONO (hoja desde abajo)
+   Va fuera del header y con position: fixed para que nada lo tape
+   (en la app instalada el desplegable quedaba debajo del contenido).
+   ============================================ */
+
+.menu-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(7, 40, 73, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.menu-hoja {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 201;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+  padding: 8px 16px calc(18px + env(safe-area-inset-bottom));
+  transform: translateY(105%);
+  visibility: hidden;
+  transition: transform 0.22s ease, visibility 0s linear 0.22s;
+}
+
+body.menu-abierto .menu-capa {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease;
+}
+
+body.menu-abierto .menu-hoja {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.22s ease;
+}
+
+body.menu-abierto {
+  overflow: hidden;
+}
+
+.menu-agarre {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  margin: 2px auto 10px;
+}
+
+.menu-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.menu-titulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.menu-cerrar {
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: none;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.menu-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.menu-grilla a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.menu-grilla a .ico {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.menu-grilla a .ico svg {
+  width: 20px;
+  height: 20px;
+}
+
+.menu-grilla a.on {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.menu-lista {
+  display: flex;
+  flex-direction: column;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.menu-lista a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 15px;
+  color: var(--text);
+  border-bottom: 0.5px solid var(--border);
+}
+
+.menu-lista a:last-child {
+  border-bottom: none;
+}
+
+.menu-lista a::after {
+  content: '›';
+  font-size: 20px;
+  color: var(--text-tertiary);
+}
+
+@media (min-width: 861px) {
+  .menu-capa,
+  .menu-hoja {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-capa,
+  .menu-hoja,
+  body.menu-abierto .menu-capa,
+  body.menu-abierto .menu-hoja {
+    transition: none;
+  }
 }
