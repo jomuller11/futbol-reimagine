@@ -137,11 +137,11 @@ function idJugador(equipo, nombre) {
   return j ? j.id : null;
 }
 
-// Link a la ficha de un jugador: con código público va a su perfil (con
-// historial); si no, a la ficha de esta temporada por nombre.
+// Link al perfil de un jugador: con código público por código (así junta
+// todos sus torneos); si no, por equipo y nombre en el torneo cargado.
 function linkJugador(equipo, nombre, id) {
   return id
-    ? `perfil.html?id=${encodeURIComponent(id)}`
+    ? `jugador.html?id=${encodeURIComponent(id)}`
     : `jugador.html?equipo=${encodeURIComponent(equipo)}&nombre=${encodeURIComponent(nombre)}`;
 }
 

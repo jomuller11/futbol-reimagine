@@ -502,7 +502,7 @@
           <div class="ico">⚽</div>
           <div class="info">
             <div class="k">Goleador del torneo</div>
-            <div class="v">${g.id ? `<a href="perfil.html?id=${encodeURIComponent(g.id)}" style="color:inherit;">${escapeHtml(g.nombre)}</a>` : escapeHtml(g.nombre)}</div>
+            <div class="v">${g.id ? `<a href="jugador.html?id=${encodeURIComponent(g.id)}" style="color:inherit;">${escapeHtml(g.nombre)}</a>` : escapeHtml(g.nombre)}</div>
             <div class="sub">${g.goles} goles · ${escapeHtml(equipos[g.equipo]?.nombre || g.equipo)}</div>
           </div>
         </div>
@@ -512,7 +512,7 @@
           <div class="ico">🛡️</div>
           <div class="info">
             <div class="k">Valla menos vencida</div>
-            <div class="v">${v.id ? `<a href="perfil.html?id=${encodeURIComponent(v.id)}" style="color:inherit;">${escapeHtml(v.arquero)}</a>` : escapeHtml(v.arquero)}</div>
+            <div class="v">${v.id ? `<a href="jugador.html?id=${encodeURIComponent(v.id)}" style="color:inherit;">${escapeHtml(v.arquero)}</a>` : escapeHtml(v.arquero)}</div>
             <div class="sub">${v.gc} goles recibidos · ${escapeHtml(equipos[v.equipo]?.nombre || v.equipo)}</div>
           </div>
         </div>
