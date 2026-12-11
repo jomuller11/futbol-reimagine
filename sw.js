@@ -6,7 +6,7 @@
 // actualizan por detrás.
 // Al cambiar archivos del sitio, subir VERSION.
 // ============================================================
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'papifutbol-' + VERSION;
 
 const BASE = [

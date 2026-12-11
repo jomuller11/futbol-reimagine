@@ -78,6 +78,7 @@
       text-decoration: none;
     }
     .jugador-hero-breadcrumb a:hover { text-decoration: underline; }
+    .perfil-extra { font-size: 14px; color: var(--text-secondary); align-self: center; }
     .jugador-hero-name {
       font-size: 32px;
       font-weight: 700;
@@ -449,14 +450,35 @@
     const equipoId    = params.get('equipo');
     const nombreQuery = params.get('nombre') || '';
 
-    // Si el jugador tiene perfil (torneos del admin), su historial está ahí.
-    (function () {
-      const id = idJugador(equipoId, nombreQuery);
-      if (!id) return;
-      const volver = document.querySelector('main .container > div');
-      if (volver) volver.insertAdjacentHTML('beforeend',
-        ` · <a href="perfil.html?id=${encodeURIComponent(id)}" style="font-size: 13px; font-weight: 600;">Ver su historial en todas las temporadas →</a>`);
-    })();
+
+    // Si el jugador tiene perfil (lo vinculó el admin o es de un torneo del
+    // admin): su foto, apodo y posición, y el link a su historial completo.
+    async function sumarPerfil(equipoId, nombre) {
+      let id = idJugador(equipoId, nombre);
+      try {
+        if (!id) {
+          const r = await fetch('data/admin/vinculos.json', { cache: 'no-store' });
+          if (!r.ok) return;
+          const N = normalizarNombre(nombre);
+          const v = ((await r.json()).vinculos || []).find(x => x.equipo === equipoId && normalizarNombre(x.nombre) === N);
+          if (!v) return;
+          id = v.id;
+        }
+        const r2 = await fetch(`data/admin/jugador/${encodeURIComponent(id)}.json`, { cache: 'no-store' });
+        if (!r2.ok) return;
+        const p = await r2.json();
+        const foto = document.querySelector('.jugador-photo');
+        if (foto && /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(p.foto || '')) {
+          foto.innerHTML = `<img src="${escapeHtml(p.foto)}" alt="Foto de ${escapeHtml(nombre)}" style="width:100%;height:100%;object-fit:cover;">`;
+        }
+        const POS = { ARQUERO: 'Arquero', DEFENSOR: 'Defensor', MEDIOCAMPISTA: 'Mediocampista', DELANTERO: 'Delantero' };
+        const extra = [p.apodo ? `“${escapeHtml(p.apodo)}”` : '', p.posicion && POS[p.posicion] ? POS[p.posicion] : ''].filter(Boolean).join(' · ');
+        const meta = document.querySelector('.jugador-hero-meta');
+        if (meta) meta.insertAdjacentHTML('beforeend',
+          `${extra ? `<span class="perfil-extra">${extra}</span>` : ''}` +
+          `<a href="perfil.html?id=${encodeURIComponent(id)}" class="team-chip" style="font-weight:600;">Ver su perfil →</a>`);
+      } catch (e) { /* sin perfil: la ficha queda como está */ }
+    }
 
     function normalizarNombre(s) {
       return (s || '')
@@ -773,6 +795,7 @@
       `;
 
       document.getElementById('jugador-content').innerHTML = html;
+      sumarPerfil(equipoId, nombre);
     }
 
     // ===========================================
