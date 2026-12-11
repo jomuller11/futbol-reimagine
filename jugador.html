@@ -378,6 +378,22 @@
       .partidos-tabla .row.header > .actuacion { display: none; }
       .partidos-tabla .actuacion { font-size: 14px; }
     }
+    /* Selector de torneo e historial */
+    .seg-vista { display: flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; margin: 0 0 16px; overflow-x: auto; scrollbar-width: none; width: fit-content; max-width: 100%; }
+    .seg-vista::-webkit-scrollbar { display: none; }
+    .seg-vista button { flex-shrink: 0; border: none; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-secondary); padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; white-space: nowrap; }
+    .seg-vista button.on { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .vista-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .titulo-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-light); color: var(--accent-dark); white-space: nowrap; }
+    .temporadas { display: flex; flex-direction: column; gap: 8px; }
+    .temporada { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+    .temporada:hover { border-color: var(--border-strong); }
+    .temporada.on { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .temporada-anio { font-size: 18px; font-weight: 700; }
+    .temporada-eq { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+    .temporada-copa { margin-left: auto; }
+    .temporada-pills { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    @media (max-width: 640px) { .temporada-copa { margin-left: 0; } }
   </style>
 </head>
 <body>
@@ -435,50 +451,28 @@
   <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
        redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
   <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
+  <script src="data/penales.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/bracket-logic.js"></script>
   <script>
     // ===========================================
-    // RESOLUCIÓN DEL JUGADOR
+    // PERFIL ÚNICO DEL JUGADOR
     // ===========================================
-    // El perfil se identifica por (equipoId, nombre). Mantenemos el nombre en la URL
-    // (no un slug) para que el link siga siendo legible al compartirlo.
-    //
-    // El match contra PLANTELES es case-insensitive y sin acentos — el papi suele
-    // escribir en mayúsculas sin tildes y nuestro parser aplica .title(), así que
-    // los nombres almacenados tienen tildes aunque la query no.
+    // Se llega de dos formas:
+    //   jugador.html?id=<código>            → jugadores con perfil (código público del admin)
+    //   jugador.html?equipo=11&nombre=...   → por nombre en el torneo cargado
+    // Arriba muestra el torneo cargado (en curso o el último); con el selector se
+    // ve el total de todos los torneos o uno en particular. Abajo, el historial.
     const params      = new URLSearchParams(window.location.search);
-    const equipoId    = params.get('equipo');
+    const idParam     = params.get('id') || '';
+    const equipoParam = params.get('equipo');
     const nombreQuery = params.get('nombre') || '';
 
-
-    // Si el jugador tiene perfil (lo vinculó el admin o es de un torneo del
-    // admin): su foto, apodo y posición, y el link a su historial completo.
-    async function sumarPerfil(equipoId, nombre) {
-      let id = idJugador(equipoId, nombre);
-      try {
-        if (!id) {
-          const r = await fetch('data/admin/vinculos.json', { cache: 'no-store' });
-          if (!r.ok) return;
-          const N = normalizarNombre(nombre);
-          const v = ((await r.json()).vinculos || []).find(x => x.equipo === equipoId && normalizarNombre(x.nombre) === N);
-          if (!v) return;
-          id = v.id;
-        }
-        const r2 = await fetch(`data/admin/jugador/${encodeURIComponent(id)}.json`, { cache: 'no-store' });
-        if (!r2.ok) return;
-        const p = await r2.json();
-        const foto = document.querySelector('.jugador-photo');
-        if (foto && /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(p.foto || '')) {
-          foto.innerHTML = `<img src="${escapeHtml(p.foto)}" alt="Foto de ${escapeHtml(nombre)}" style="width:100%;height:100%;object-fit:cover;">`;
-        }
-        const POS = { ARQUERO: 'Arquero', DEFENSOR: 'Defensor', MEDIOCAMPISTA: 'Mediocampista', DELANTERO: 'Delantero' };
-        const extra = [p.apodo ? `“${escapeHtml(p.apodo)}”` : '', p.posicion && POS[p.posicion] ? POS[p.posicion] : ''].filter(Boolean).join(' · ');
-        const meta = document.querySelector('.jugador-hero-meta');
-        if (meta) meta.insertAdjacentHTML('beforeend',
-          `${extra ? `<span class="perfil-extra">${extra}</span>` : ''}` +
-          `<a href="perfil.html?id=${encodeURIComponent(id)}" class="team-chip" style="font-weight:600;">Ver su perfil →</a>`);
-      } catch (e) { /* sin perfil: la ficha queda como está */ }
-    }
+    const POSICION_TXT = { ARQUERO: 'Arquero', DEFENSOR: 'Defensor', MEDIOCAMPISTA: 'Mediocampista', DELANTERO: 'Delantero' };
+    const COPA_TXT = { oro: 'Copa de Oro', plata: 'Copa de Plata', bronce: 'Copa de Bronce' };
+    const FOTO_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//;
+    const colorOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#888780';
+    const contenido = () => document.getElementById('jugador-content');
 
     function normalizarNombre(s) {
       return (s || '')
@@ -495,8 +489,7 @@
       return plantel.find(n => normalizarNombre(n) === q) || null;
     }
 
-    // Sugerencias para el fallback cuando el nombre no matchea exacto.
-    // Combina: match como substring + match por palabra individual.
+    // Sugerencias cuando el nombre no coincide exacto: substring + palabras sueltas.
     function sugerenciasJugador(equipoId, query) {
       const plantel = PLANTELES[equipoId] || [];
       const q = normalizarNombre(query);
@@ -506,10 +499,7 @@
         const nn = normalizarNombre(n);
         let score = 0;
         if (nn.includes(q)) score += 20;
-        palabras.forEach(w => {
-          if (w.length >= 3 && nn.includes(w)) score += 5;
-        });
-        // bonus si comparten iniciales
+        palabras.forEach(w => { if (w.length >= 3 && nn.includes(w)) score += 5; });
         if (nn[0] === q[0]) score += 1;
         return { nombre: n, score };
       }).filter(x => x.score > 0);
@@ -518,61 +508,204 @@
     }
 
     function escapeHtml(s) {
-      return (s || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+      return String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     function iniciales(nombre) {
-      const palabras = (nombre || '').trim().split(/\s+/).filter(Boolean);
+      const palabras = String(nombre || '').replace(/,/g, ' ').trim().split(/\s+/).filter(Boolean);
       if (palabras.length === 0) return '?';
       if (palabras.length === 1) return palabras[0].substring(0, 2).toUpperCase();
       return (palabras[0][0] + palabras[palabras.length - 1][0]).toUpperCase();
     }
 
-    // ===========================================
-    // BADGES CONTEXTUALES
-    // ===========================================
-    // Chips chicos arriba del nombre para dar contexto rápido (goleador del equipo,
-    // top del torneo, valla menos vencida). Son derivados — no se persisten.
-    function badgesJugador(nombre, equipoId, stats, esArquero) {
-      const nU = nombre.toUpperCase();
-      const out = [];
-
-      if (esArquero) out.push({ icon: '🧤', label: 'Arquero', cls: 'primary' });
-
-      // Posición en la tabla de valla (si entró)
-      if (esArquero) {
-        const vIdx = VALLA.findIndex(v =>
-          v.arquero.toUpperCase() === nU && v.equipo === equipoId);
-        if (vIdx === 0) out.push({ icon: '🛡️', label: 'Valla menos vencida', cls: 'gold' });
-        else if (vIdx >= 1 && vIdx <= 2) out.push({ icon: '🛡️', label: `Valla #${vIdx + 1}`, cls: 'success' });
-      }
-
-      // Goleador del equipo (si tiene goles y es el máximo del plantel)
-      if (stats.goles > 0) {
-        const plantel = PLANTELES[equipoId] || [];
-        const golesPorJugador = plantel.map(n => getStatsJugador(n, equipoId).goles);
-        const maxEquipo = Math.max.apply(null, golesPorJugador);
-        if (stats.goles === maxEquipo) {
-          out.push({ icon: '⚽', label: 'Goleador del equipo', cls: 'success' });
-        }
-      }
-
-      // Posición en la tabla general de goleadores
-      const golIdx = GOLEADORES.findIndex(g =>
-        g.nombre.toUpperCase() === nU && g.equipo === equipoId);
-      if (golIdx === 0) out.push({ icon: '🏆', label: 'Goleador del torneo', cls: 'gold' });
-      else if (golIdx >= 1 && golIdx <= 4) out.push({ icon: '🎯', label: 'Top 5 del torneo', cls: 'gold' });
-      else if (golIdx >= 5 && golIdx <= 9) out.push({ icon: '🎯', label: 'Top 10 del torneo', cls: 'gold' });
-
-      return out;
+    async function leerJson(u) {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(u);
+      return r.json();
     }
 
     // ===========================================
-    // PARTIDOS CON PARTICIPACIÓN
+    // QUÉ TORNEO TIENE CARGADO LA PÁGINA
     // ===========================================
-    // Lo único que podemos saber "partido por partido" es dónde el jugador anotó o
-    // fue amonestado. El papi no publica alineaciones completas, así que los
-    // "partidos jugados" totales no son derivables.
+    // Con torneo del admin en curso, sus datos (TORNEO_ACTUAL). Si no, data/torneo.js:
+    // el torneo que sigue el scraper o, si no hay, el último guardado en el sitio.
+    function torneoCargado(meta) {
+      if (typeof TORNEO_ACTUAL === 'object' && TORNEO_ACTUAL) {
+        return { slug: TORNEO_ACTUAL.slug, anio: TORNEO_ACTUAL.anio, enCurso: !!(meta.activo && meta.activo.slug === TORNEO_ACTUAL.slug) };
+      }
+      const delSitio = meta.admin && meta.admin.activo ? null : meta.activo;
+      if (delSitio) return { slug: delSitio.slug, anio: delSitio.año || delSitio.anio, enCurso: true };
+      const arch = meta.cerradas.find(c => c.fuente === 'archivo');
+      return arch ? { slug: arch.slug, anio: arch.año, enCurso: false } : { slug: null, anio: null, enCurso: false };
+    }
+
+    // ===========================================
+    // QUIÉN ES: código público + nombre y equipo en el torneo cargado
+    // ===========================================
+    async function resolver(cargado) {
+      let id = /^[a-z0-9]{10}$/.test(idParam) ? idParam : null;
+      let equipo = null, nombre = null;
+
+      if (!id) {
+        const eq = equipoParam && EQUIPOS[equipoParam];
+        if (!eq) return { error: 'equipo' };
+        nombre = encontrarJugador(equipoParam, nombreQuery);
+        if (!nombre) return { error: 'nombre' };
+        equipo = equipoParam;
+        id = idJugador(equipo, nombre);
+        if (!id) {
+          try {
+            const vs = await leerJson('data/admin/vinculos.json');
+            const N = normalizarNombre(nombre);
+            const v = ((vs && vs.vinculos) || []).find(x =>
+              (!x.slug || x.slug === cargado.slug) && x.equipo === equipo && normalizarNombre(x.nombre) === N);
+            if (v) id = v.id;
+          } catch (e) { /* sin vínculos: la ficha queda solo con este torneo */ }
+        }
+      }
+
+      let perfil = null;
+      if (id) {
+        try { perfil = await leerJson(`data/admin/jugador/${encodeURIComponent(id)}.json`); }
+        catch (e) { if (!equipo) return { error: 'carga' }; }
+      }
+      if (!perfil && !equipo) return { error: 'id' };
+
+      // Llegó por código: lo ubicamos en el torneo cargado.
+      if (perfil && !equipo) {
+        if (typeof JUGADORES === 'object' && JUGADORES) {
+          for (const eq of Object.keys(JUGADORES)) {
+            const x = (JUGADORES[eq] || []).find(j => j.id === id);
+            if (x) { equipo = eq; nombre = encontrarJugador(eq, x.nombre) || x.nombre; break; }
+          }
+        } else {
+          const v = (perfil.vinculos || []).find(v => v.slug === cargado.slug);
+          const n = v && EQUIPOS[v.equipo] ? encontrarJugador(v.equipo, v.nombre) : null;
+          if (n) { equipo = v.equipo; nombre = n; }
+        }
+      }
+      return { id: perfil ? id : null, perfil, equipo, nombre };
+    }
+
+    // ===========================================
+    // TEMPORADAS
+    // ===========================================
+    // Puesto final del equipo en la copa del torneo cargado.
+    function puestoCargado(equipo) {
+      if (typeof resolverBracket !== 'function') return null;
+      try {
+        for (const copa of ['oro', 'plata', 'bronce']) {
+          const b = resolverBracket(copa);
+          for (const [fid, puesto] of [['F12', 1], ['F34', 3], ['F56', 5], ['F78', 7]]) {
+            const f = b.finales && b.finales[fid];
+            if (!f || !f.ganador) continue;
+            if (f.ganador === equipo) return { copa, puesto };
+            if (f.perdedor === equipo) return { copa, puesto: puesto + 1 };
+          }
+        }
+      } catch (e) { /* sin copa todavía */ }
+      return null;
+    }
+
+    function lineaCargada(cargado, equipo, nombre) {
+      const s = getStatsJugador(nombre, equipo);
+      const eq = EQUIPOS[equipo] || {};
+      return {
+        slug: cargado.slug, anio: cargado.anio, equipo,
+        equipoNombre: eq.nombre || equipo, color: getEquipoColor(equipo),
+        pj: null, goles: s.goles, amarillas: s.amarillas, azules: s.azules, rojas: s.rojas,
+        arquero: s.esArquero ? { pj: null, gc: s.golesRecibidos } : null,
+        copa: puestoCargado(equipo),
+      };
+    }
+
+    // Temporada guardada en el sitio (otro año): desde su archivo, por nombre + equipo.
+    function lineaArchivo(snap, meta, v) {
+      const N = v.nombre.toUpperCase();
+      const g = (snap.goleadores || []).find(x => x.equipo === v.equipo && x.nombre.toUpperCase() === N);
+      const s = (snap.sanciones || []).find(x => x.equipo === v.equipo && x.jugador.toUpperCase() === N);
+      const a = (snap.valla || []).find(x => x.equipo === v.equipo && x.arquero.toUpperCase() === N);
+      const camp = Object.entries(meta.campeones || {}).find(([, c]) => c && c.equipo === v.equipo);
+      return {
+        slug: v.slug, anio: meta.año, equipo: v.equipo,
+        equipoNombre: (snap.equipos && snap.equipos[v.equipo] && snap.equipos[v.equipo].nombre) || v.equipo,
+        color: (snap.colores_equipos && snap.colores_equipos[v.equipo]) || '#888780',
+        pj: null, goles: g ? g.goles : 0,
+        amarillas: s ? s.amarillas : 0, azules: s ? s.azules : 0, rojas: s ? s.rojas : 0,
+        arquero: a ? { pj: null, gc: a.gc } : null,
+        copa: camp ? { copa: camp[0], puesto: 1 } : null,
+      };
+    }
+
+    async function armarTemporadas(meta, cargado, quien) {
+      const lista = [];
+      const p = quien.perfil;
+      if (p) {
+        for (const t of p.temporadas || []) {
+          if (t.slug === cargado.slug && quien.equipo) continue; // la del torneo cargado se arma con sus datos
+          lista.push(Object.assign({}, t));
+        }
+        for (const v of p.vinculos || []) {
+          if (v.slug === cargado.slug && quien.equipo) continue;
+          const m = meta.cerradas.find(c => c.slug === v.slug && c.fuente === 'archivo');
+          if (!m) continue;
+          try {
+            const snap = await leerJson(`data/${m.archivo_json || 'torneos/' + v.slug + '.json'}`);
+            if (snap) lista.push(lineaArchivo(snap, m, v));
+          } catch (e) { /* esa temporada no se pudo leer: se omite */ }
+        }
+      }
+      if (quien.equipo) {
+        const linea = lineaCargada(cargado, quien.equipo, quien.nombre);
+        const delAdmin = p && (p.temporadas || []).find(t => t.slug === cargado.slug);
+        if (delAdmin) { linea.pj = delAdmin.pj; if (linea.arquero && delAdmin.arquero) linea.arquero.pj = delAdmin.arquero.pj; }
+        linea.cargada = true;
+        lista.push(linea);
+      }
+      lista.sort((a, b) => b.anio - a.anio);
+      return lista;
+    }
+
+    function totales(ts) {
+      const sum = k => ts.reduce((a, t) => a + (t[k] || 0), 0);
+      const conPj = ts.filter(t => t.pj !== null && t.pj !== undefined);
+      return {
+        temporadas: ts.length,
+        pj: conPj.length ? conPj.reduce((a, t) => a + t.pj, 0) : null,
+        pjParcial: conPj.length > 0 && conPj.length < ts.length,
+        goles: sum('goles'), amarillas: sum('amarillas'), azules: sum('azules'), rojas: sum('rojas'),
+        gc: ts.filter(t => t.arquero).reduce((a, t) => a + (t.arquero.gc || 0), 0),
+        fueArquero: ts.some(t => t.arquero),
+        titulos: ts.filter(t => t.copa && t.copa.puesto === 1).map(t => `${t.anio} · ${COPA_TXT[t.copa.copa]}`),
+      };
+    }
+
+    // ===========================================
+    // BADGES Y PARTIDOS DEL TORNEO CARGADO
+    // ===========================================
+    function badgesJugador(nombre, equipoId, stats, esArquero) {
+      const nU = nombre.toUpperCase();
+      const out = [];
+      if (esArquero) out.push({ icon: '🧤', label: 'Arquero', cls: 'primary' });
+      if (esArquero) {
+        const vIdx = VALLA.findIndex(v => v.arquero.toUpperCase() === nU && v.equipo === equipoId);
+        if (vIdx === 0) out.push({ icon: '🛡️', label: 'Valla menos vencida', cls: 'gold' });
+        else if (vIdx >= 1 && vIdx <= 2) out.push({ icon: '🛡️', label: `Valla #${vIdx + 1}`, cls: 'success' });
+      }
+      if (stats.goles > 0) {
+        const plantel = PLANTELES[equipoId] || [];
+        const maxEquipo = Math.max.apply(null, plantel.map(n => getStatsJugador(n, equipoId).goles));
+        if (stats.goles === maxEquipo) out.push({ icon: '⚽', label: 'Goleador del equipo', cls: 'success' });
+      }
+      const golIdx = GOLEADORES.findIndex(g => g.nombre.toUpperCase() === nU && g.equipo === equipoId);
+      if (golIdx === 0) out.push({ icon: '🏆', label: 'Goleador del torneo', cls: 'gold' });
+      else if (golIdx >= 1 && golIdx <= 4) out.push({ icon: '🎯', label: 'Top 5 del torneo', cls: 'gold' });
+      else if (golIdx >= 5 && golIdx <= 9) out.push({ icon: '🎯', label: 'Top 10 del torneo', cls: 'gold' });
+      return out;
+    }
+
+    // Partidos donde hizo goles o tuvo tarjetas (el detalle de alineaciones no se publica).
     function partidosDelJugador(equipoId, nombre) {
       const nombreUpper = (nombre || '').toUpperCase();
       const out = [];
@@ -580,21 +713,12 @@
         if (f.estado !== 'jugada') return;
         fechaPartidos(f).forEach(p => {
           if (p.local !== equipoId && p.visitante !== equipoId) return;
-          const detallesEq = (p.detalles && p.detalles[equipoId]) || [];
-          const d = detallesEq.find(x => x.jugador.toUpperCase() === nombreUpper);
+          const d = ((p.detalles && p.detalles[equipoId]) || []).find(x => x.jugador.toUpperCase() === nombreUpper);
           if (!d) return;
           out.push({
-            fecha: f.fecha,
-            faseFecha: f.faseFecha,
-            fase: f.fase,
-            fechaTexto: f.fechaTexto,
-            local: p.local,
-            visitante: p.visitante,
-            golesL: p.golesL,
-            golesV: p.golesV,
-            esLocal: p.local === equipoId,
-            rival: p.local === equipoId ? p.visitante : p.local,
-            detalle: d
+            fecha: f.fecha, faseFecha: f.faseFecha, fase: f.fase, fechaTexto: f.fechaTexto,
+            local: p.local, visitante: p.visitante, golesL: p.golesL, golesV: p.golesV,
+            esLocal: p.local === equipoId, rival: p.local === equipoId ? p.visitante : p.local, detalle: d,
           });
         });
       });
@@ -602,222 +726,242 @@
     }
 
     // ===========================================
+    // PIEZAS DE HTML
+    // ===========================================
+    function tarjeta(cls, valor, etiqueta) {
+      return `<div class="stat-card ${cls} ${valor === 0 ? 'zero' : ''}"><div class="stat-value">${valor}</div><div class="stat-label">${etiqueta}</div></div>`;
+    }
+
+    function chipCopa(c) {
+      return c ? `<span class="titulo-chip">${c.puesto === 1 ? '🏆 Campeón' : c.puesto + '°'} ${COPA_TXT[c.copa]}</span>` : '';
+    }
+
+    function avatarEquipo(t, tam) {
+      return `<span class="team-avatar" style="background:${colorOk(t.color)}; width:${tam}px; height:${tam}px; font-size:${Math.round(tam * 0.38)}px;">${escapeHtml(t.equipo)}</span>`;
+    }
+
+    // Vista del torneo cargado: números, comparativas y partidos.
+    function vistaCargada(t, quien) {
+      const { equipo, nombre } = quien;
+      const stats = getStatsJugador(nombre, equipo);
+      const plantel = PLANTELES[equipo] || [];
+      const posIdx = GOLEADORES.findIndex(g => g.nombre.toUpperCase() === nombre.toUpperCase() && g.equipo === equipo);
+      const posGoleador = posIdx >= 0 ? (GOLEADORES[posIdx].pos || posIdx + 1) : null;
+      const partidos = partidosDelJugador(equipo, nombre);
+      let totalGolesEquipo = 0;
+      plantel.forEach(n => { totalGolesEquipo += getStatsJugador(n, equipo).goles; });
+      const pctEquipo = totalGolesEquipo > 0 ? Math.round((stats.goles / totalGolesEquipo) * 100) : 0;
+      const conGol = partidos.filter(p => p.detalle.goles > 0).length;
+
+      const cards = [];
+      if (t.pj !== null && t.pj !== undefined) cards.push(tarjeta('', t.pj, 'Partidos'));
+      cards.push(tarjeta('goles', stats.goles, '⚽ Goles'));
+      if (posGoleador) cards.push(`<div class="stat-card ranking"><div class="stat-value">#${posGoleador}</div><div class="stat-label">Tabla goleadores</div></div>`);
+      cards.push(tarjeta('amarillas', stats.amarillas, '🟨 Amarillas'));
+      cards.push(tarjeta('azules', stats.azules, '🟦 Azules'));
+      cards.push(tarjeta('rojas', stats.rojas, '🟥 Rojas'));
+      if (stats.esArquero && stats.golesRecibidos !== null) cards.push(tarjeta('valla', stats.golesRecibidos, 'Goles recibidos'));
+
+      const notas = [];
+      if (stats.goles > 0 && totalGolesEquipo > 0) notas.push(`<div class="stat-note">Aporta <strong>${pctEquipo}%</strong> de los <strong>${totalGolesEquipo}</strong> goles del equipo</div>`);
+      if (conGol > 0) notas.push(`<div class="stat-note">Promedio: <strong>${(stats.goles / conGol).toFixed(1)}</strong> goles por partido con gol</div>`);
+      if (!stats.goles && !stats.amarillas && !stats.azules && !stats.rojas) notas.push(`<div class="stat-note dim">Sin goles ni tarjetas registrados en el torneo ${escapeHtml(t.anio)}.</div>`);
+
+      const tabla = partidos.length === 0
+        ? `<p class="empty-state">Todavía no registramos goles ni tarjetas de ${escapeHtml(nombre)} en este torneo.</p>`
+        : `<div class="partidos-tabla">
+            <div class="row header"><div>Fecha</div><div>Rival</div><div>Resultado</div><div>Actuación</div><div></div></div>
+            ${partidos.map(p => {
+              const gp = p.esLocal ? p.golesL : p.golesV;
+              const gr = p.esLocal ? p.golesV : p.golesL;
+              const res = gp > gr ? 'win' : (gp < gr ? 'loss' : 'draw');
+              const iconos = [];
+              for (let g = 0; g < p.detalle.goles; g++) iconos.push('⚽');
+              p.detalle.tarjetas.forEach(x => { if (x === 'amarilla') iconos.push('🟨'); else if (x === 'azul') iconos.push('🟦'); else if (x === 'roja') iconos.push('🟥'); });
+              return `<a class="row" href="ficha.html?fecha=${encodeURIComponent(p.fecha)}&local=${encodeURIComponent(p.local)}">
+                  <div class="fecha">F${p.fase}·${p.faseFecha}<br><small>${escapeHtml(String(p.fechaTexto || '').substring(0, 5))}</small></div>
+                  <div class="rival">${teamAvatar(p.rival, 22)}<span>${escapeHtml(getEquipoNombre(p.rival))}</span></div>
+                  <div class="resultado ${res}">${gp}-${gr}</div>
+                  <div class="actuacion">${iconos.join(' ')}</div>
+                  <div class="arrow">→</div>
+                </a>`;
+            }).join('')}
+          </div>`;
+
+      return `
+        ${t.copa ? `<div class="vista-chips">${chipCopa(t.copa)}</div>` : ''}
+        <div class="stat-cards">${cards.join('')}</div>
+        ${notas.length ? `<div class="stat-notes">${notas.join('')}</div>` : ''}
+        <div class="section-head">
+          <h2 class="section-title">Partidos destacados <small>· ${partidos.length} con participación</small></h2>
+        </div>
+        ${tabla}`;
+    }
+
+    // Vista de otro torneo: sus números (sin el detalle partido a partido).
+    function vistaTemporada(t) {
+      const cards = [];
+      if (t.pj !== null && t.pj !== undefined) cards.push(tarjeta('', t.pj, 'Partidos'));
+      cards.push(tarjeta('goles', t.goles, '⚽ Goles'));
+      cards.push(tarjeta('amarillas', t.amarillas, '🟨 Amarillas'));
+      cards.push(tarjeta('azules', t.azules, '🟦 Azules'));
+      cards.push(tarjeta('rojas', t.rojas, '🟥 Rojas'));
+      if (t.arquero) cards.push(tarjeta('valla', t.arquero.gc, 'Goles recibidos'));
+      return `
+        <div class="vista-chips">
+          <span class="team-chip">${avatarEquipo(t, 24)}<span>${escapeHtml(t.equipoNombre)}</span></span>
+          ${chipCopa(t.copa)}
+        </div>
+        <div class="stat-cards">${cards.join('')}</div>`;
+    }
+
+    // Vista de todos los torneos: totales.
+    function vistaTotal(lista) {
+      const tot = totales(lista);
+      const cards = [tarjeta('', tot.temporadas, 'Torneos')];
+      if (tot.pj !== null) cards.push(`<div class="stat-card"><div class="stat-value">${tot.pj}${tot.pjParcial ? '*' : ''}</div><div class="stat-label">Partidos</div></div>`);
+      cards.push(tarjeta('goles', tot.goles, '⚽ Goles'));
+      cards.push(tarjeta('amarillas', tot.amarillas, '🟨 Amarillas'));
+      cards.push(tarjeta('azules', tot.azules, '🟦 Azules'));
+      cards.push(tarjeta('rojas', tot.rojas, '🟥 Rojas'));
+      if (tot.fueArquero) cards.push(tarjeta('valla', tot.gc, 'Goles recibidos'));
+      return `
+        ${tot.titulos.length ? `<div class="vista-chips">${tot.titulos.map(x => `<span class="titulo-chip">🏆 ${escapeHtml(x)}</span>`).join('')}</div>` : ''}
+        <div class="stat-cards">${cards.join('')}</div>
+        ${tot.pjParcial ? '<div class="stat-notes"><div class="stat-note dim">* Partidos jugados solo de los torneos cargados en el sistema nuevo.</div></div>' : ''}`;
+    }
+
+    // Una fila del historial (se toca para ver ese torneo).
+    function filaHistorial(t, i) {
+      const pills = [`<span class="stat-pill stat-goles">⚽ ${t.goles}</span>`];
+      if (t.pj !== null && t.pj !== undefined) pills.unshift(`<span class="stat-pill">${t.pj} PJ</span>`);
+      if (t.amarillas > 0) pills.push(`<span class="stat-pill stat-amarilla">🟨 ${t.amarillas}</span>`);
+      if (t.azules > 0) pills.push(`<span class="stat-pill stat-azul">🟦 ${t.azules}</span>`);
+      if (t.rojas > 0) pills.push(`<span class="stat-pill stat-roja">🟥 ${t.rojas}</span>`);
+      if (t.arquero) pills.push(`<span class="stat-pill stat-valla">🧤 ${t.arquero.gc} GC</span>`);
+      return `
+        <button type="button" class="temporada" data-v="${i}">
+          <span class="temporada-anio">${escapeHtml(t.anio)}</span>
+          <span class="temporada-eq">${avatarEquipo(t, 26)}<span>${escapeHtml(t.equipoNombre)}</span></span>
+          ${t.copa ? `<span class="temporada-copa">${chipCopa(t.copa)}</span>` : ''}
+          <span class="temporada-pills">${pills.join('')}</span>
+        </button>`;
+    }
+
+    // ===========================================
     // RENDER
     // ===========================================
-    function renderJugador(equipoId, nombre) {
-      const equipo  = EQUIPOS[equipoId];
-      const plantel = PLANTELES[equipoId] || [];
-      const idx     = plantel.indexOf(nombre);
-      const esArquero = idx === 0;
-      const color   = getEquipoColor(equipoId);
-      const stats   = getStatsJugador(nombre, equipoId);
+    function render(cargado, quien, lista) {
+      const { equipo, nombre, perfil, id } = quien;
+      const nombreVisible = nombre || (perfil && perfil.nombre) || '';
+      const ult = lista[0];
+      const color = equipo ? getEquipoColor(equipo) : colorOk(ult && ult.color);
+      document.title = `${nombreVisible} · Papi Fútbol San José Morón`;
 
-      // Posición en la tabla de goleadores (si entró)
-      const posGoleadorIdx = GOLEADORES.findIndex(g =>
-        g.nombre.toUpperCase() === nombre.toUpperCase() && g.equipo === equipoId);
-      const posGoleador = posGoleadorIdx >= 0 ? (GOLEADORES[posGoleadorIdx].pos || (posGoleadorIdx + 1)) : null;
+      const foto = perfil && FOTO_OK.test(perfil.foto || '')
+        ? `<img src="${escapeHtml(perfil.foto)}" alt="Foto de ${escapeHtml(nombreVisible)}" style="width:100%;height:100%;object-fit:cover;">`
+        : `<span class="iniciales">${escapeHtml(iniciales(nombreVisible))}</span>`;
+      const extra = perfil
+        ? [perfil.apodo ? `“${escapeHtml(perfil.apodo)}”` : '', perfil.posicion && POSICION_TXT[perfil.posicion] ? POSICION_TXT[perfil.posicion] : ''].filter(Boolean).join(' · ')
+        : '';
+      const chipEquipo = equipo
+        ? `<a href="equipo.html?id=${encodeURIComponent(equipo)}" class="team-chip">${teamAvatar(equipo, 24)}<span>${escapeHtml(getEquipoNombre(equipo))}</span></a>`
+        : (ult ? `<span class="team-chip">${avatarEquipo(ult, 24)}<span>${escapeHtml(ult.anio)} · ${escapeHtml(ult.equipoNombre)}</span></span>` : '');
+      const miga = equipo
+        ? `<a href="equipos.html">Equipos</a><span>›</span><a href="equipo.html?id=${encodeURIComponent(equipo)}">${escapeHtml(getEquipoNombre(equipo))}</a>`
+        : `<span>Jugador</span>`;
+      const stats = equipo ? getStatsJugador(nombre, equipo) : null;
+      const badges = equipo ? badgesJugador(nombre, equipo, stats, stats.esArquero) : [];
 
-      const partidos = partidosDelJugador(equipoId, nombre);
-      const badges = badgesJugador(nombre, equipoId, stats, esArquero);
+      // Selector: torneo cargado, todos y cada uno de los demás.
+      const idxCargada = lista.findIndex(t => t.cargada);
+      const opciones = [];
+      if (idxCargada >= 0) opciones.push({ v: String(idxCargada), txt: `${lista[idxCargada].anio}${cargado.enCurso ? ' · en curso' : ''}` });
+      if (lista.length > 1) opciones.push({ v: 'todos', txt: 'Todos los torneos' });
+      lista.forEach((t, i) => { if (i !== idxCargada) opciones.push({ v: String(i), txt: String(t.anio) }); });
 
-      // --- Comparativas con el equipo ---
-      // "Aporta X% de los Y goles del equipo" + ratio goles por partido con participación.
-      let totalGolesEquipo = 0;
-      plantel.forEach(n => { totalGolesEquipo += getStatsJugador(n, equipoId).goles; });
-      const pctEquipo = totalGolesEquipo > 0 ? Math.round((stats.goles / totalGolesEquipo) * 100) : 0;
-      const partidosConGol = partidos.filter(p => p.detalle.goles > 0).length;
-      const ratioGoles = partidosConGol > 0 ? (stats.goles / partidosConGol) : null;
+      const linkCompartir = id ? new URL(`jugador.html?id=${encodeURIComponent(id)}`, location.href).toString() : location.href;
 
-      document.title = `${nombre} · ${equipo.nombre} · Papi Fútbol San José Morón`;
-
-      // --- Cards de stats ---
-      const statCards = [];
-      statCards.push(`
-        <div class="stat-card goles">
-          <div class="stat-value">${stats.goles}</div>
-          <div class="stat-label">⚽ Goles</div>
-        </div>
-      `);
-      if (posGoleador) {
-        statCards.push(`
-          <div class="stat-card ranking">
-            <div class="stat-value">#${posGoleador}</div>
-            <div class="stat-label">Tabla goleadores</div>
-          </div>
-        `);
-      }
-      statCards.push(`
-        <div class="stat-card amarillas ${stats.amarillas === 0 ? 'zero' : ''}">
-          <div class="stat-value">${stats.amarillas}</div>
-          <div class="stat-label">🟨 Amarillas</div>
-        </div>
-      `);
-      statCards.push(`
-        <div class="stat-card azules ${stats.azules === 0 ? 'zero' : ''}">
-          <div class="stat-value">${stats.azules}</div>
-          <div class="stat-label">🟦 Azules</div>
-        </div>
-      `);
-      statCards.push(`
-        <div class="stat-card rojas ${stats.rojas === 0 ? 'zero' : ''}">
-          <div class="stat-value">${stats.rojas}</div>
-          <div class="stat-label">🟥 Rojas</div>
-        </div>
-      `);
-      if (esArquero && stats.golesRecibidos !== null) {
-        statCards.push(`
-          <div class="stat-card valla">
-            <div class="stat-value">${stats.golesRecibidos}</div>
-            <div class="stat-label">Goles recibidos</div>
-          </div>
-        `);
-      }
-
-      // --- Tabla de partidos ---
-      const partidosHtml = partidos.length === 0
-        ? `<p class="empty-state">Todavía no registramos goles ni tarjetas de ${escapeHtml(nombre)} en el torneo.</p>`
-        : `
-          <div class="partidos-tabla">
-            <div class="row header">
-              <div>Fecha</div>
-              <div>Rival</div>
-              <div>Resultado</div>
-              <div>Actuación</div>
-              <div></div>
-            </div>
-            ${partidos.map(p => {
-              const golesP = p.esLocal ? p.golesL : p.golesV;
-              const golesR = p.esLocal ? p.golesV : p.golesL;
-              const resClass = golesP > golesR ? 'win' : (golesP < golesR ? 'loss' : 'draw');
-              const resTxt = `${golesP}-${golesR}`;
-              const iconosArr = [];
-              for (let g = 0; g < p.detalle.goles; g++) iconosArr.push('⚽');
-              p.detalle.tarjetas.forEach(t => {
-                if (t === 'amarilla') iconosArr.push('🟨');
-                else if (t === 'azul') iconosArr.push('🟦');
-                else if (t === 'roja') iconosArr.push('🟥');
-              });
-              return `
-                <a class="row" href="ficha.html?fecha=${p.fecha}&local=${p.local}">
-                  <div class="fecha">F${p.fase}·${p.faseFecha}<br><small>${p.fechaTexto.substring(0, 5)}</small></div>
-                  <div class="rival">
-                    ${teamAvatar(p.rival, 22)}
-                    <span>${getEquipoNombre(p.rival)}</span>
-                  </div>
-                  <div class="resultado ${resClass}">${resTxt}</div>
-                  <div class="actuacion">${iconosArr.join(' ')}</div>
-                  <div class="arrow">→</div>
-                </a>
-              `;
-            }).join('')}
-          </div>
-        `;
-
-      // --- Nota comparativa debajo de los stat cards ---
-      const notasHtml = (() => {
-        const notas = [];
-        if (stats.goles > 0 && totalGolesEquipo > 0) {
-          notas.push(`<div class="stat-note">Aporta <strong>${pctEquipo}%</strong> de los <strong>${totalGolesEquipo}</strong> goles del equipo</div>`);
-        }
-        if (ratioGoles !== null) {
-          notas.push(`<div class="stat-note">Promedio: <strong>${ratioGoles.toFixed(1)}</strong> goles por partido con participación</div>`);
-        }
-        if (!stats.goles && !stats.amarillas && !stats.azules && !stats.rojas) {
-          notas.push(`<div class="stat-note dim">Sin goles ni tarjetas registrados en el torneo 2026.</div>`);
-        }
-        return notas.length ? `<div class="stat-notes">${notas.join('')}</div>` : '';
-      })();
-
-      // --- Badges contextuales ---
-      const badgesHtml = badges.length === 0 ? '' : `
-        <div class="ctx-badges">
-          ${badges.map(b => `<span class="ctx-badge ${b.cls}">${b.icon} ${escapeHtml(b.label)}</span>`).join('')}
-        </div>
-      `;
-
-      // --- HTML completo ---
-      const html = `
-        <!-- HERO -->
-        <div class="jugador-hero" style="border-top: 4px solid ${color};">
-          <button class="share-btn" onclick="compartirPerfil(this)" title="Copiar link del perfil">📋 Compartir</button>
-          <!-- Placeholder de foto. Más adelante, reemplazar por <img src="..."> si existe foto. -->
-          <div class="jugador-photo" style="background: ${color};">
-            <span class="iniciales">${escapeHtml(iniciales(nombre))}</span>
-            <span class="photo-hint">foto</span>
-          </div>
+      contenido().innerHTML = `
+        <div class="jugador-hero" style="border-top: 4px solid ${colorOk(color)};">
+          <button class="share-btn" data-link="${escapeHtml(linkCompartir)}" onclick="compartirPerfil(this)" title="Copiar link del perfil">📋 Compartir</button>
+          <div class="jugador-photo" style="background: ${colorOk(color)};">${foto}</div>
           <div class="jugador-hero-info">
-            <div class="jugador-hero-breadcrumb">
-              <a href="equipos.html">Equipos</a>
-              <span>›</span>
-              <a href="equipo.html?id=${equipoId}">${escapeHtml(equipo.nombre)}</a>
-            </div>
-            <h1 class="jugador-hero-name">${escapeHtml(nombre)}</h1>
+            <div class="jugador-hero-breadcrumb">${miga}</div>
+            <h1 class="jugador-hero-name">${escapeHtml(nombreVisible)}</h1>
             <div class="jugador-hero-meta">
-              <a href="equipo.html?id=${equipoId}" class="team-chip">
-                ${teamAvatar(equipoId, 24)}
-                <span>${escapeHtml(equipo.nombre)}</span>
-              </a>
+              ${chipEquipo}
+              ${extra ? `<span class="perfil-extra">${extra}</span>` : ''}
             </div>
-            ${badgesHtml}
+            ${badges.length ? `<div class="ctx-badges">${badges.map(b => `<span class="ctx-badge ${b.cls}">${b.icon} ${escapeHtml(b.label)}</span>`).join('')}</div>` : ''}
           </div>
         </div>
 
-        <!-- STATS DEL TORNEO ACTIVO -->
-        <div class="section-head">
-          <h2 class="section-title">Torneo 2026 <small>· en curso</small></h2>
-        </div>
-        <div class="stat-cards">${statCards.join('')}</div>
-        ${notasHtml}
+        ${lista.length === 0 ? `
+          <div class="placeholder-section">
+            <div class="placeholder-icon">⚽</div>
+            <h3>Inscripto · todavía sin partidos</h3>
+            <p>Cuando arranque el torneo, acá van a aparecer sus números.</p>
+          </div>` : `
+          <div class="section-head">
+            <h2 class="section-title" id="vista-titulo"></h2>
+          </div>
+          ${opciones.length > 1 ? `<div class="seg-vista" role="tablist" aria-label="Elegir torneo">
+            ${opciones.map(o => `<button type="button" data-v="${o.v}" role="tab" aria-selected="false">${escapeHtml(o.txt)}</button>`).join('')}
+          </div>` : ''}
+          <div id="vista"></div>
 
-        <!-- PARTIDOS DESTACADOS -->
-        <div class="section-head">
-          <h2 class="section-title">
-            Partidos destacados
-            <small>· ${partidos.length} con participación</small>
-          </h2>
-        </div>
-        ${partidosHtml}
+          <div id="historial">
+            <div class="section-head">
+              <h2 class="section-title">Historial <small>· ${lista.length} torneo${lista.length === 1 ? '' : 's'}</small></h2>
+            </div>
+            <div class="temporadas">${lista.map(filaHistorial).join('')}</div>
+            ${lista.length === 1 ? '<p class="stat-note dim" style="margin-top:8px;">Los próximos torneos que juegue se van a ir sumando acá.</p>' : ''}
+          </div>`}
 
-        <!-- HISTORIAL ALL-TIME (placeholder) -->
-        <div class="section-head">
-          <h2 class="section-title">Historial all-time</h2>
-        </div>
-        <div class="placeholder-section">
-          <div class="placeholder-icon">📊</div>
-          <h3>Pendiente de habilitar</h3>
-          <p>
-            Las estadísticas acumuladas por temporada (goles, tarjetas, títulos
-            y partidos por torneo) se habilitan cuando cerremos el 2026 y
-            arranquemos el próximo torneo. El perfil mantiene su identidad
-            aunque el equipo del jugador cambie de ID entre temporadas.
-          </p>
-        </div>
+        <p class="stat-note dim" style="margin-top:24px;">¿Sos vos? <a href="https://papifutbol-admin.vercel.app/mi-perfil" style="color: var(--primary); font-weight: 600;">Editá tu foto, apodo y posición</a>.</p>
       `;
+      if (lista.length === 0) return;
 
-      document.getElementById('jugador-content').innerHTML = html;
-      sumarPerfil(equipoId, nombre);
+      const mostrar = (v) => {
+        const titulo = document.getElementById('vista-titulo');
+        const hist = document.getElementById('historial');
+        if (v === 'todos') {
+          titulo.innerHTML = `Todos los torneos <small>· ${lista.length} jugados</small>`;
+          document.getElementById('vista').innerHTML = vistaTotal(lista);
+          hist.querySelector('.section-title').innerHTML = 'Torneo por torneo';
+        } else {
+          const t = lista[Number(v)];
+          const estado = t.cargada ? (cargado.enCurso ? 'en curso' : 'finalizado') : 'finalizado';
+          titulo.innerHTML = `Torneo ${escapeHtml(t.anio)} <small>· ${estado}</small>`;
+          document.getElementById('vista').innerHTML = t.cargada ? vistaCargada(t, quien) : vistaTemporada(t);
+          hist.querySelector('.section-title').innerHTML = `Historial <small>· ${lista.length} torneo${lista.length === 1 ? '' : 's'}</small>`;
+        }
+        contenido().querySelectorAll('.seg-vista button').forEach(b => {
+          const on = b.dataset.v === v;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-selected', on);
+        });
+        hist.querySelectorAll('.temporada').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      };
+      contenido().querySelectorAll('.seg-vista button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.v)));
+      contenido().querySelectorAll('#historial .temporada').forEach(b => b.addEventListener('click', () => {
+        mostrar(b.dataset.v);
+        document.getElementById('vista-titulo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      mostrar(opciones[0].v);
     }
 
     // ===========================================
     // COMPARTIR LINK (clipboard)
     // ===========================================
-    // Expuesta en window para que el onclick inline del botón la encuentre.
     window.compartirPerfil = function (btn) {
-      const url = window.location.href;
+      const url = btn.dataset.link || window.location.href;
       const original = btn.textContent;
       function marcarOk() {
         btn.classList.add('copied');
         btn.textContent = '✓ Link copiado';
-        setTimeout(() => {
-          btn.classList.remove('copied');
-          btn.textContent = original;
-        }, 1800);
-      }
-      // navigator.clipboard requiere contexto seguro (https); si falla usamos un textarea temporal.
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(url).then(marcarOk).catch(fallback);
-      } else {
-        fallback();
+        setTimeout(() => { btn.classList.remove('copied'); btn.textContent = original; }, 1800);
       }
       function fallback() {
         const ta = document.createElement('textarea');
@@ -830,43 +974,46 @@
         catch (e) { btn.textContent = 'No pude copiar — probá a mano'; setTimeout(() => btn.textContent = original, 2200); }
         document.body.removeChild(ta);
       }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(marcarOk).catch(fallback);
+      else fallback();
     };
 
     // ===========================================
     // ARRANQUE
     // ===========================================
-    (function init() {
-      const equipo = equipoId && EQUIPOS[equipoId];
-      if (!equipo) {
-        document.getElementById('jugador-content').innerHTML = `
-          <p class="error-msg">
-            Equipo no encontrado. <a href="equipos.html">Ver todos los equipos</a>
-          </p>
-        `;
+    (async function init() {
+      const meta = await temporadas();
+      const cargado = torneoCargado(meta);
+      const quien = await resolver(cargado);
+
+      if (quien.error === 'equipo') {
+        contenido().innerHTML = `<p class="error-msg">Equipo no encontrado. <a href="equipos.html">Ver todos los equipos</a></p>`;
         return;
       }
-      const jugador = encontrarJugador(equipoId, nombreQuery);
-      if (!jugador) {
-        const sugs = sugerenciasJugador(equipoId, nombreQuery);
-        const sugHtml = sugs.length === 0 ? '' : `
-          <p style="margin-top: 24px; font-size: 13px;">¿Quisiste decir alguno de estos?</p>
+      if (quien.error === 'nombre') {
+        const eq = EQUIPOS[equipoParam];
+        const sugs = sugerenciasJugador(equipoParam, nombreQuery);
+        contenido().innerHTML = `
+          <p class="error-msg">
+            No encontramos a "${escapeHtml(nombreQuery)}" en el plantel de ${escapeHtml(eq.nombre)}.<br>
+            <a href="equipo.html?id=${encodeURIComponent(equipoParam)}">Volver al equipo</a>
+          </p>
+          ${sugs.length ? `<p style="margin-top: 24px; font-size: 13px;">¿Quisiste decir alguno de estos?</p>
           <ul class="suggestion-list">
-            ${sugs.map(n => `
-              <li><a href="jugador.html?equipo=${equipoId}&nombre=${encodeURIComponent(n)}">${escapeHtml(n)}</a></li>
-            `).join('')}
-          </ul>
-        `;
-        document.getElementById('jugador-content').innerHTML = `
-          <p class="error-msg">
-            No encontramos a "${escapeHtml(nombreQuery)}" en el plantel de
-            ${escapeHtml(equipo.nombre)}.<br>
-            <a href="equipo.html?id=${equipoId}">Volver al equipo</a>
-          </p>
-          ${sugHtml}
-        `;
+            ${sugs.map(n => `<li><a href="jugador.html?equipo=${encodeURIComponent(equipoParam)}&nombre=${encodeURIComponent(n)}">${escapeHtml(n)}</a></li>`).join('')}
+          </ul>` : ''}`;
         return;
       }
-      renderJugador(equipoId, jugador);
+      if (quien.error === 'carga') {
+        contenido().innerHTML = `<p class="error-msg">No pudimos cargar el perfil. Probá de nuevo en un rato.</p>`;
+        return;
+      }
+      if (quien.error) {
+        contenido().innerHTML = `<p class="error-msg">No encontramos ese jugador. <a href="equipos.html">Ver equipos</a></p>`;
+        return;
+      }
+      const lista = await armarTemporadas(meta, cargado, quien);
+      render(cargado, quien, lista);
     })();
 
     renderTabBar('');
