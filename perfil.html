@@ -38,6 +38,7 @@
       display: grid; place-items: center; color: #fff;
       font-size: 32px; font-weight: 700; letter-spacing: -1px;
     }
+    .perfil-avatar-foto { object-fit: cover; background: var(--surface-2); }
     .perfil-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; }
     .perfil-nombre { font-size: 28px; font-weight: 700; line-height: 1.15; margin: 0 0 6px; }
     .perfil-sub { font-size: 14px; color: var(--text-secondary); }
@@ -127,6 +128,7 @@
     // el sitio tiene guardadas (2026) se calculan desde su archivo, con el
     // nombre con el que figuraba en el plantel.
     // ===========================================
+    const POSICION_TXT = { ARQUERO: 'Arquero', DEFENSOR: 'Defensor', MEDIOCAMPISTA: 'Mediocampista', DELANTERO: 'Delantero' };
     const COPA_TXT = { oro: 'Copa de Oro', plata: 'Copa de Plata', bronce: 'Copa de Bronce' };
     const esc = s => String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
     const colorOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#888780';
@@ -227,13 +229,17 @@
         cont.innerHTML = '<p style="text-align:center; padding:40px;">No encontramos ese jugador. <a href="equipos.html">Ver equipos</a></p>';
         return;
       }
-      let datos;
-      try { datos = await json('data/admin/jugadores.json'); }
-      catch (e) {
+      let j = null;
+      try {
+        const r = await fetch(`data/admin/jugador/${id}.json`, { cache: 'no-store' });
+        if (r.status !== 404) {
+          if (!r.ok) throw new Error('perfil');
+          j = await r.json();
+        }
+      } catch (e) {
         cont.innerHTML = '<p style="text-align:center; padding:40px;">No pudimos cargar el perfil. Probá de nuevo en un rato.</p>';
         return;
       }
-      const j = (datos.jugadores || []).find(x => x.id === id);
       if (!j) {
         cont.innerHTML = '<p style="text-align:center; padding:40px;">No encontramos ese jugador. <a href="equipos.html">Ver equipos</a></p>';
         return;
@@ -263,18 +269,27 @@
         ? lista.map(tarjetaTemporada).join('')
         : tarjetaTemporada(lista.find(t => String(t.anio) === sel));
 
+      const fotoOk = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(j.foto || '');
+      const avatar = fotoOk
+        ? `<img class="perfil-avatar perfil-avatar-foto" src="${esc(j.foto)}" alt="Foto de ${esc(j.nombre)}" width="88" height="88">`
+        : `<div class="perfil-avatar" style="background:${color};">${esc(iniciales(j.nombre))}</div>`;
+      const subtitulo = [
+        j.apodo ? `“${esc(j.apodo)}”` : '',
+        j.posicion ? esc(POSICION_TXT[j.posicion] || '') : '',
+        ult ? `${ult.anio}: ${esc(ult.equipoNombre)}` : 'Inscripto · todavía sin partidos',
+      ].filter(Boolean).join(' · ');
       cont.innerHTML = `
         <section class="perfil-hero">
-          <div class="perfil-avatar" style="background:${color};">${esc(iniciales(j.nombre))}</div>
+          ${avatar}
           <div style="min-width:0;">
-            <div class="perfil-eyebrow">Jugador · ${tot.temporadas} temporada${tot.temporadas === 1 ? '' : 's'}</div>
+            <div class="perfil-eyebrow">Jugador${tot.temporadas ? ` · ${tot.temporadas} temporada${tot.temporadas === 1 ? '' : 's'}` : ''}</div>
             <h1 class="perfil-nombre">${esc(j.nombre)}</h1>
-            ${ult ? `<div class="perfil-sub">${ult.anio}: ${esc(ult.equipoNombre)}</div>` : ''}
+            <div class="perfil-sub">${subtitulo}</div>
             ${tot.titulos.length ? `<div class="perfil-titulos">${tot.titulos.map(x => `<span class="titulo-chip">🏆 ${esc(x)}</span>`).join('')}</div>` : ''}
           </div>
         </section>
 
-        <h2 class="section-title" style="margin: 0 0 10px;">En todo el torneo</h2>
+        ${lista.length ? `<h2 class="section-title" style="margin: 0 0 10px;">En todo el torneo</h2>
         <div class="perfil-numeros" style="margin-bottom: 20px;">
           <div class="stat-card"><div class="stat-label">Partidos</div><div class="stat-value">${tot.pj ?? '—'}${tot.pjParcial ? '*' : ''}</div></div>
           <div class="stat-card"><div class="stat-label">Goles</div><div class="stat-value">${tot.goles}</div></div>
@@ -288,7 +303,8 @@
           <button type="button" class="on" data-v="todo" role="tab" aria-selected="true">Todas</button>
           ${lista.map(t => `<button type="button" data-v="${esc(t.anio)}" role="tab" aria-selected="false">${esc(t.anio)}</button>`).join('')}
         </div>` : ''}
-        <div id="temporadas">${vista('todo')}</div>
+        <div id="temporadas">${vista('todo')}</div>` : '<p class="perfil-nota" style="font-size:14px;">Todavía no jugó partidos. Cuando arranque el torneo, acá van a aparecer sus números.</p>'}
+        <p class="perfil-nota" style="margin-top:20px;">¿Sos vos? <a href="https://papifutbol-admin.vercel.app/mi-perfil" style="color: var(--primary); font-weight: 600;">Editá tu foto, apodo y posición</a>.</p>
       `;
       cont.querySelectorAll('.seg-vista button').forEach(b => b.addEventListener('click', () => {
         cont.querySelectorAll('.seg-vista button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
