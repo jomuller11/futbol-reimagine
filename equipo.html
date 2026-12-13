@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Equipo · Papi Fútbol San José Morón</title>
   <meta name="description" content="Plantel, fixture y estadísticas del equipo en el torneo Papi Fútbol San José Morón.">
   <meta property="og:type" content="website">
@@ -83,7 +83,7 @@
       text-align: center;
     }
     .equipo-mini-stat .label {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -226,7 +226,7 @@
       margin-bottom: 10px;
     }
     .fase-stat-tag {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.4px;
       text-transform: uppercase;
@@ -248,7 +248,7 @@
       font-variant-numeric: tabular-nums;
     }
     .fase-stat-row .k {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-tertiary);
       font-weight: 600;
       text-transform: uppercase;
@@ -291,7 +291,7 @@
     <div class="container">
 
       <div style="margin-bottom: 16px;">
-        <a href="equipos.html" style="font-size: 13px; color: var(--text-secondary);">← Volver al listado de equipos</a>
+        <a href="equipos.html" class="volver" onclick="volver(event)">← Volver</a>
       </div>
 
       <div id="equipo-content">
@@ -391,7 +391,7 @@
               Fase Regular · Zona ${zona} · ${posIndex+1}°
               ${(() => { const zf = getZonaFinal(id); if (!zf) return '';
                 const col = zf==='A'?'var(--zona-a)':(zf==='B'?'var(--zona-b)':'var(--zona-c)');
-                return `<span style="background:${col}; color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; text-transform:none; letter-spacing:0;">Fase Final · Zona ${zf}</span>`; })()}
+                return `<span style="background:${col}; color:#fff; font-size: 11px; font-weight:700; padding:2px 8px; border-radius:99px; text-transform:none; letter-spacing:0;">Fase Final · Zona ${zf}</span>`; })()}
             </div>
             <div class="equipo-hero-name">${equipo.nombre}</div>
             <div class="equipo-hero-stats">
@@ -531,7 +531,7 @@
 
     renderEquipo(equipoId);
 
-    renderTabBar('');
+    renderTabBar('equipos');
   </script>
 
 </body>

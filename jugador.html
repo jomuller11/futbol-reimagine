@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Jugador · Papi Fútbol San José Morón</title>
   <meta name="description" content="Perfil del jugador: estadísticas del torneo y partidos destacados.">
   <meta property="og:type" content="profile">
@@ -66,7 +66,7 @@
     }
     .jugador-hero-info { flex: 1; min-width: 0; }
     .jugador-hero-breadcrumb {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -76,6 +76,10 @@
     .jugador-hero-breadcrumb a {
       color: inherit;
       text-decoration: none;
+      /* Área de toque más alta sin mover el diseño. */
+      display: inline-block;
+      padding: 12px 2px;
+      margin: -12px -2px;
     }
     .jugador-hero-breadcrumb a:hover { text-decoration: underline; }
     .perfil-extra { font-size: 14px; color: var(--text-secondary); align-self: center; }
@@ -142,9 +146,10 @@
       position: absolute;
       top: 14px;
       right: 14px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 14px;
+      min-height: 40px;
       border-radius: 999px;
       background: var(--surface);
       border: 0.5px solid var(--border);
@@ -255,7 +260,7 @@
     }
     .partidos-tabla .row {
       display: grid;
-      grid-template-columns: 70px 1fr 70px auto 20px;
+      grid-template-columns: 70px 1fr 90px 150px 20px;
       align-items: center;
       gap: 14px;
       padding: 12px 18px;
@@ -305,6 +310,10 @@
       font-size: 16px;
       letter-spacing: 2px;
     }
+    .partidos-tabla .actuacion small { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--text-secondary); }
+    /* Encabezado: sin el estilo de "pastilla" del resultado. */
+    .partidos-tabla .row.header > .resultado,
+    .partidos-tabla .row.header > .actuacion { font-size: inherit; font-weight: inherit; letter-spacing: inherit; background: none; padding: 0; color: inherit; }
     .partidos-tabla .arrow {
       color: var(--text-tertiary);
       font-size: 14px;
@@ -369,14 +378,24 @@
       .jugador-photo { width: 108px; height: 108px; }
       .jugador-photo .iniciales { font-size: 38px; }
 
+      /* En el celular: rival arriba y su actuación abajo; el resultado a la derecha. */
       .partidos-tabla .row {
-        grid-template-columns: 56px 1fr 60px auto;
-        gap: 10px;
+        grid-template-columns: 50px minmax(0, 1fr) 58px;
+        grid-template-areas: "fecha rival res" "fecha act res";
+        column-gap: 10px;
+        row-gap: 2px;
         padding: 10px 14px;
       }
+      .partidos-tabla .row > .fecha { grid-area: fecha; }
+      .partidos-tabla .row > .rival { grid-area: rival; }
+      .partidos-tabla .row > .resultado { grid-area: res; }
+      .partidos-tabla .row > .actuacion { grid-area: act; padding-left: 32px; }
       .partidos-tabla .row > .arrow { display: none; }
+      .partidos-tabla .row.header { grid-template-areas: "fecha rival res"; }
       .partidos-tabla .row.header > .actuacion { display: none; }
-      .partidos-tabla .actuacion { font-size: 14px; }
+      .partidos-tabla .row.header > .resultado { background: none; padding: 0; font-size: 0; }
+      .partidos-tabla .row.header > .resultado::after { content: "Res."; font-size: 11px; }
+      .partidos-tabla .actuacion { font-size: 13px; letter-spacing: 1px; }
     }
     /* Selector de torneo e historial */
     .seg-vista { display: flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; margin: 0 0 16px; overflow-x: auto; scrollbar-width: none; width: fit-content; max-width: 100%; }
@@ -423,7 +442,7 @@
     <div class="container">
 
       <div style="margin-bottom: 16px;">
-        <a href="javascript:history.back()" style="font-size: 13px; color: var(--text-secondary); text-decoration: none;">← Volver</a>
+        <a href="equipos.html" class="volver" onclick="volver(event)">← Volver</a>
       </div>
 
       <div id="jugador-content">
@@ -770,13 +789,15 @@
       const tabla = partidos.length === 0
         ? `<p class="empty-state">Todavía no registramos goles ni tarjetas de ${escapeHtml(nombre)} en este torneo.</p>`
         : `<div class="partidos-tabla">
-            <div class="row header"><div>Fecha</div><div>Rival</div><div>Resultado</div><div>Actuación</div><div></div></div>
+            <div class="row header"><div class="fecha">Fecha</div><div class="rival">Rival</div><div class="resultado">Resultado</div><div class="actuacion">Actuación</div><div class="arrow"></div></div>
             ${partidos.map(p => {
               const gp = p.esLocal ? p.golesL : p.golesV;
               const gr = p.esLocal ? p.golesV : p.golesL;
               const res = gp > gr ? 'win' : (gp < gr ? 'loss' : 'draw');
+              // Con muchos goles, "⚽×6" en vez de seis pelotas (no entra en un celular).
               const iconos = [];
-              for (let g = 0; g < p.detalle.goles; g++) iconos.push('⚽');
+              const g = p.detalle.goles;
+              if (g > 3) iconos.push(`⚽<small>×${g}</small>`); else for (let k = 0; k < g; k++) iconos.push('⚽');
               p.detalle.tarjetas.forEach(x => { if (x === 'amarilla') iconos.push('🟨'); else if (x === 'azul') iconos.push('🟦'); else if (x === 'roja') iconos.push('🟥'); });
               return `<a class="row" href="ficha.html?fecha=${encodeURIComponent(p.fecha)}&local=${encodeURIComponent(p.local)}">
                   <div class="fecha">F${p.fase}·${p.faseFecha}<br><small>${escapeHtml(String(p.fechaTexto || '').substring(0, 5))}</small></div>
@@ -1016,7 +1037,7 @@
       render(cargado, quien, lista);
     })();
 
-    renderTabBar('');
+    renderTabBar('equipos');
   </script>
 
 </body>

@@ -90,6 +90,10 @@ img {
   position: sticky;
   top: 0;
   z-index: 100;
+  /* App instalada en iPhone: deja lugar a la hora/batería y a los costados en horizontal. */
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .header-inner {
@@ -447,7 +451,7 @@ a.match-card-sm .mc-sc {
 }
 
 a.match-card-sm .mc-sc.pending {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-tertiary);
   letter-spacing: 0.5px;
@@ -455,7 +459,7 @@ a.match-card-sm .mc-sc.pending {
 
 a.match-card-sm .mc-info {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-tertiary);
   white-space: nowrap;
 }
@@ -1411,7 +1415,7 @@ a.ficha-team:hover .ficha-team-name {
   padding: 7px 0 4px;
   border-radius: 12px;
   color: var(--text-tertiary);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   min-height: 48px;
   text-decoration: none;
@@ -1438,10 +1442,10 @@ a.ficha-team:hover .ficha-team-name {
     display: grid;
   }
   body.has-tabbar .page {
-    padding-bottom: 96px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
   body.has-tabbar .footer {
-    padding-bottom: 72px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1512,7 +1516,7 @@ a.ficha-team:hover .ficha-team-name {
 }
 
 .myteam .stat span {
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.5px;
   color: rgba(255,255,255,0.65);
   font-weight: 700;
@@ -1618,7 +1622,7 @@ a.ficha-team:hover .ficha-team-name {
 }
 
 .mini-match .meta {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-tertiary);
   font-weight: 600;
 }
@@ -1706,7 +1710,7 @@ a.ficha-team:hover .ficha-team-name {
 }
 
 .fecha-btn small {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--text-tertiary);
 }
@@ -1910,7 +1914,7 @@ a.ficha-team:hover .ficha-team-name {
   width: 19px;
   height: 19px;
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: #fff;
   flex: none;
@@ -1999,7 +2003,7 @@ a.ficha-team:hover .ficha-team-name {
 }
 
 .pos-detail-grid .cell span {
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.5px;
   color: var(--text-tertiary);
   font-weight: 700;
@@ -2061,7 +2065,7 @@ a.ficha-team:hover .ficha-team-name {
 }
 
 .hero-quick .q span {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.5px;
   color: rgba(255,255,255,0.65);
   font-weight: 700;
@@ -2169,7 +2173,7 @@ a.ficha-team:hover .ficha-team-name {
   position: absolute;
   top: 10px;
   right: 12px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-tertiary);
   background: var(--bg);
@@ -2206,7 +2210,7 @@ a.ficha-team:hover .ficha-team-name {
 }
 .copa-cruce-detalle {
   margin-top: 6px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -2448,3 +2452,40 @@ body.menu-abierto {
     transition: none;
   }
 }
+
+/* ============================================
+   CELULAR: accesibilidad táctil (análisis UX dic. 2026)
+   ============================================ */
+
+/* iPhone agranda la pantalla al tocar un campo con letra menor a 16 px y en
+   la app instalada queda así. */
+@media (pointer: coarse), (max-width: 860px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}
+
+/* Volver: en la app instalada es la única salida hacia atrás en iPhone. */
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-right: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* Áreas para tocar de al menos 44 px de alto (recomendación de Apple y Google). */
+@media (max-width: 860px) {
+  .seg button, .tabs .tab, .copa-tab, .seg-vista button { min-height: 44px; }
+  .section-link, .card-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .card-link { margin-top: 4px; }
+  .footer-social a { width: 44px; height: 44px; }
+  .fila-jugador { min-height: 44px; }
+  .data-table a.team-cell, .team-cell a { min-height: 44px; }
+  .team-chip { min-height: 44px; }
+  .copa-hero-cta { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+.hero[hidden] { display: none; }
