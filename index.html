@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Torneo Papi Fútbol San José Morón 2026 — Colegio Marista San José. Fixture, resultados, posiciones y goleadores.">
   <title>Papi Fútbol San José Morón — Torneo 2026</title>
   <meta property="og:type" content="website">
@@ -73,7 +73,7 @@
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
     }
     .torneo-fin .champ .tag {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -266,9 +266,10 @@
         `;
         el.hidden = false;
 
-        // Alinear el hero con el estado "sin torneo activo"
-        const tag = document.getElementById('hero-tag');
-        if (tag) tag.textContent = `Temporada ${ult.año} · Finalizada`;
+        // Sin torneo activo el banner ya cuenta la temporada: el hero repetía
+        // lo mismo (y un "Próxima fecha —" vacío), así que se oculta.
+        const hero = document.querySelector('section.hero');
+        if (hero) hero.hidden = true;
       } catch (e) {
         // best effort: si falla, el banner queda oculto y la home sigue normal
         console.warn('torneo-meta no disponible', e);
@@ -276,18 +277,18 @@
     })();
     // ============================================
 
-    const proximaTxt = STATS_GLOBALES.proximaFecha
-      ? `Próxima: Fecha ${STATS_GLOBALES.proximaFecha} · ${STATS_GLOBALES.proximaFechaTexto}`
-      : 'Fase regular finalizada';
-    document.getElementById('hero-sub').textContent =
-      `${STATS_GLOBALES.fechaActual} de ${STATS_GLOBALES.totalFechas} fechas jugadas · ${proximaTxt}`;
+    document.getElementById('hero-sub').textContent = STATS_GLOBALES.proximaFecha
+      ? `${STATS_GLOBALES.fechaActual} de ${STATS_GLOBALES.totalFechas} fechas jugadas · Próxima: Fecha ${STATS_GLOBALES.proximaFecha} · ${STATS_GLOBALES.proximaFechaTexto}`
+      : `${STATS_GLOBALES.partidosJugados} partidos jugados · No hay fechas pendientes`;
 
     // Datos rápidos arriba del pliegue (propuesta desktop)
     document.getElementById('hero-quick').innerHTML = `
       <span class="q"><b>${STATS_GLOBALES.equipos}</b><span>EQUIPOS</span></span>
       <span class="q"><b>${STATS_GLOBALES.partidosJugados}</b><span>JUGADOS</span></span>
       <span class="q"><b>${STATS_GLOBALES.totalGoles}</b><span>GOLES</span></span>
-      <span class="q"><b>${STATS_GLOBALES.proximaFecha ? 'Fecha ' + STATS_GLOBALES.proximaFecha : '—'}</b><span>PRÓXIMA FECHA</span></span>
+      ${STATS_GLOBALES.proximaFecha
+        ? `<span class="q"><b>Fecha ${STATS_GLOBALES.proximaFecha}</b><span>PRÓXIMA FECHA</span></span>`
+        : `<span class="q"><b>${STATS_GLOBALES.totalFechas}</b><span>FECHAS</span></span>`}
     `;
 
     // ===========================================

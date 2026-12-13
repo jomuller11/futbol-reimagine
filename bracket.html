@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Bracket · Fase 3 · Papi Fútbol San José Morón</title>
   <meta name="description" content="Bracket de la Fase 3 del torneo Papi Fútbol San José Morón: copas Oro, Plata y Bronce con cuartos, semis y finales de puesto.">
   <meta property="og:type" content="website">
@@ -238,7 +238,7 @@
       padding: 8px 12px;
       background: var(--surface-2);
       border-bottom: 0.5px solid var(--border);
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: var(--text-tertiary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -256,14 +256,14 @@
       padding: 2px 7px;
       border-radius: 999px;
       background: var(--surface);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-secondary);
     }
     .rama .b-match .b-match-tag {
       background: var(--surface);
     }
     .b-match-mode {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-tertiary);
       font-weight: 600;
     }
@@ -276,13 +276,17 @@
       grid-template-columns: 26px 1fr auto;
       align-items: center;
       gap: 8px;
-      padding: 5px 0;
+      padding: 0;
+      min-height: 44px;
     }
+    /* Escudo y nombre: área de toque de toda la fila. */
+    .b-team-row > a:first-child { display: flex; align-items: center; align-self: stretch; }
+    .b-team-row > a.b-team-name { display: block; align-self: stretch; line-height: 44px; }
     .b-team-row + .b-team-row {
       border-top: 0.5px dashed var(--border);
     }
     .b-team-name {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--text);
       white-space: nowrap;
@@ -344,7 +348,7 @@
       justify-content: center;
       width: 18px;
       height: 18px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-secondary);
       background: var(--surface);
@@ -383,7 +387,7 @@
       padding: 3px 8px;
       background: var(--surface-2);
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
       text-transform: uppercase;

@@ -86,6 +86,7 @@ const TABBAR_ICONS = {
   inicio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z"></path></svg>',
   fixture: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2"></rect><line x1="4" y1="10" x2="20" y2="10"></line><line x1="9" y1="4" x2="9" y2="7"></line><line x1="15" y1="4" x2="15" y2="7"></line></svg>',
   posiciones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>',
+  equipos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L19 6 V11 C19 15.5 16 19 12 21 C8 19 5 15.5 5 11 V6 Z"></path></svg>',
   stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="12"></line><line x1="12" y1="20" x2="12" y2="6"></line><line x1="18" y1="20" x2="18" y2="15"></line></svg>',
   // Trofeo de copa (bowl + handles + base) — para la pestaña Copa Final
   copa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 H17 V9 C17 12 14.5 14 12 14 C9.5 14 7 12 7 9 Z"></path><path d="M7 6 H4 V8 C4 10 5.5 11 7 11"></path><path d="M17 6 H20 V8 C20 10 18.5 11 17 11"></path><line x1="12" y1="14" x2="12" y2="18"></line><line x1="8" y1="20" x2="16" y2="20"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>',
@@ -96,13 +97,13 @@ function renderTabBar(active) {
     { id: 'inicio',     label: 'Inicio',   href: 'index.html' },
     { id: 'fixture',    label: 'Fixture',  href: 'fixture.html' },
     { id: 'posiciones', label: 'Tablas',   href: 'estadisticas.html' },
-    { id: 'stats',      label: 'Stats',    href: 'estadisticas.html?tab=goleadores' },
+    { id: 'equipos',    label: 'Equipos',  href: 'equipos.html' },
     { id: 'copa',       label: 'Copa',     href: 'bracket.html' },
   ];
   const nav = document.createElement('nav');
   nav.className = 'tabbar';
   nav.innerHTML = tabs.map(t => `
-    <a href="${t.href}" class="tabbar-item ${t.id === active ? 'on' : ''}">
+    <a href="${t.href}" class="tabbar-item ${t.id === active ? 'on' : ''}"${t.id === active ? ' aria-current="page"' : ''}>
       <span class="ico">${TABBAR_ICONS[t.id]}</span>
       ${t.label}
     </a>
@@ -154,7 +155,7 @@ function linkJugador(equipo, nombre, id) {
 const MENU_ICONS = {
   'index.html': TABBAR_ICONS.inicio,
   'fixture.html': TABBAR_ICONS.fixture,
-  'equipos.html': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L19 6 V11 C19 15.5 16 19 12 21 C8 19 5 15.5 5 11 V6 Z"></path></svg>',
+  'equipos.html': TABBAR_ICONS.equipos,
   'estadisticas.html': TABBAR_ICONS.stats,
   'bracket.html': TABBAR_ICONS.copa,
   'palmares.html': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"></circle><path d="M9 13.5 L7.5 21 L12 18.5 L16.5 21 L15 13.5"></path></svg>',
@@ -314,3 +315,32 @@ function mostrarInstalar() {
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => { if (!pedidoInstalar) mostrarInstalar(); }, esIOS() ? 0 : 2500);
 });
+
+// ============================================================
+// "← Volver": en la app instalada en iPhone no hay botón atrás. Si se llegó
+// desde otra página del sitio, vuelve a esa; si no (link compartido, app
+// recién abierta), sigue el href de respaldo del link.
+// ============================================================
+function volver(ev) {
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (ref && ref.origin === location.origin && ref.href !== location.href && history.length > 1) {
+      ev.preventDefault();
+      history.back();
+    }
+  } catch (_) { /* sigue el link */ }
+}
+
+// ============================================================
+// Datos frescos al volver a la app: en la app instalada no se puede
+// deslizar para recargar. Si quedó en segundo plano más de 10 minutos,
+// al volver se recarga (el service worker trae primero lo de la red).
+// ============================================================
+(function recargarAlVolver() {
+  const ESPERA = 10 * 60 * 1000;
+  let oculta = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { oculta = Date.now(); return; }
+    if (oculta && Date.now() - oculta > ESPERA && navigator.onLine !== false) location.reload();
+  });
+})();

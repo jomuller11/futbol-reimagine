@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Palmarés · Papi Fútbol San José Morón</title>
   <meta name="description" content="Palmarés histórico del torneo Papi Fútbol San José Morón. Campeones y destacados por temporada.">
   <meta property="og:type" content="website">
@@ -145,7 +145,7 @@
       line-height: 1.15;
     }
     .campeon-label {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
@@ -165,8 +165,9 @@
       align-items: center;
       gap: 8px;
       padding: 7px 10px;
+      min-height: 44px;
       border-radius: var(--radius);
-      font-size: 13px;
+      font-size: 14px;
       background: var(--bg);
       border: 0.5px solid transparent;
       color: inherit;
@@ -192,7 +193,7 @@
       white-space: nowrap;
     }
     .podio-row .pen-tag {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
@@ -264,7 +265,7 @@
     }
     .destacado .info { min-width: 0; }
     .destacado .k {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
@@ -293,7 +294,10 @@
       justify-content: center;
     }
     .torneo-footer a {
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--primary);
       text-decoration: none;
@@ -639,7 +643,7 @@
     }
 
     cargarPalmares();
-    renderTabBar('');
+    renderTabBar('copa');
   </script>
 
 </body>
