@@ -1403,7 +1403,8 @@ a.ficha-team:hover .ficha-team-name {
   background: var(--surface);
   border-top: 0.5px solid var(--border);
   grid-template-columns: repeat(5, 1fr);
-  padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+  /* En iPhone sin botón alcanza con el lugar de la rayita; en el resto, 8 px. */
+  padding: 6px 4px max(8px, env(safe-area-inset-bottom));
   gap: 2px;
 }
 
@@ -2489,3 +2490,11 @@ body.menu-abierto {
 }
 
 .hero[hidden] { display: none; }
+
+/* Títulos de sección largos en el celular: el link pasa abajo en vez de
+   apretarse al lado (ej. "Última fecha · Fase 3 · Fecha 4"). */
+@media (max-width: 640px) {
+  .section-head { flex-wrap: wrap; column-gap: 12px; row-gap: 2px; }
+  .section-head .section-title { flex: 1 1 auto; max-width: 100%; }
+  .section-head .section-link { white-space: nowrap; }
+}
