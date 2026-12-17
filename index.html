@@ -126,6 +126,10 @@
       <!-- Banner "Torneo finalizado": se rellena desde data/torneo-meta.json
            cuando no hay torneo activo (meta.activo === null). Si hay uno
            en curso, queda invisible y la home se ve como siempre. -->
+      <!-- Aviso "Inscripción abierta": lo llena js/site.js solo mientras el admin
+           recibe inscripciones (data/admin/inscripcion.json). -->
+      <div id="inscripcion-slot" hidden></div>
+
       <div id="torneo-finalizado-banner" hidden></div>
 
       <section class="hero">
