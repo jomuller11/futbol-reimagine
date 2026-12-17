@@ -167,7 +167,7 @@ function armarMenuMovil() {
   if (!boton || !nav || document.getElementById('menu-hoja')) return;
 
   const pagina = (location.pathname.split('/').pop() || 'index.html');
-  const secciones = [...nav.querySelectorAll('a')].map(a => {
+  const secciones = [...nav.querySelectorAll('a:not(.nav-inscripcion)')].map(a => {
     const href = a.getAttribute('href');
     const on = href === pagina;
     return `<a href="${href}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>` +
@@ -196,6 +196,7 @@ function armarMenuMovil() {
     '<div class="menu-titulo" style="margin-bottom:8px">Estadísticas</div>' +
     `<nav class="menu-lista" aria-label="Estadísticas">${stats}</nav>`;
   document.body.append(capa, hoja);
+  if (inscripcionAbierta) linkInscripcionEnHoja(inscripcionAbierta);
 
   const abrir = () => {
     document.body.classList.add('menu-abierto');
@@ -226,6 +227,89 @@ if (document.readyState === 'loading') {
 } else {
   armarMenuMovil();
 }
+
+// ============================================================
+// Inscripción abierta: el admin dice si se están recibiendo inscripciones
+// (data/admin/inscripcion.json). Solo mientras estén abiertas se muestra
+// el link al formulario: destacado en el menú de todas las páginas y con
+// un aviso en la home. Si el admin no responde, no se muestra nada.
+// ============================================================
+var inscripcionAbierta = null;
+
+const ICONO_INSCRIPCION = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3 H7 a2 2 0 0 0 -2 2 V19 a2 2 0 0 0 2 2 H17 a2 2 0 0 0 2 -2 V8 Z"></path><path d="M14 3 V8 H19"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>';
+
+function escHtml(t) {
+  return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// "hasta el 1 de marzo" (con la hora si no cierra a fin del día), hora de Buenos Aires.
+function textoCierreInscripcion(hasta) {
+  const d = new Date(hasta);
+  if (isNaN(d)) return '';
+  const zona = { timeZone: 'America/Argentina/Buenos_Aires' };
+  const dia = d.toLocaleDateString('es-AR', Object.assign({ day: 'numeric', month: 'long' }, zona));
+  const hora = d.toLocaleTimeString('es-AR', Object.assign({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, zona));
+  return 'hasta el ' + dia + (hora === '23:59' || hora === '00:00' ? '' : ' a las ' + hora);
+}
+
+function linkInscripcionEnHoja(insc) {
+  const grilla = document.querySelector('#menu-hoja .menu-grilla');
+  if (!grilla || grilla.querySelector('.menu-inscripcion')) return;
+  const a = document.createElement('a');
+  a.href = insc.url;
+  a.className = 'menu-inscripcion';
+  a.innerHTML = `<span class="ico">${ICONO_INSCRIPCION}</span>Inscribite al ${escHtml(insc.torneo.nombre)}`;
+  grilla.insertBefore(a, grilla.firstChild);
+}
+
+function mostrarInscripcion(insc) {
+  inscripcionAbierta = insc;
+  const titulo = escHtml(insc.torneo.nombre);
+  const cierre = insc.hasta ? textoCierreInscripcion(insc.hasta) : '';
+
+  // Menú de escritorio: link destacado al final.
+  const nav = document.getElementById('nav');
+  if (nav && !nav.querySelector('.nav-inscripcion')) {
+    const a = document.createElement('a');
+    a.href = insc.url;
+    a.className = 'nav-inscripcion';
+    a.textContent = 'Inscribite';
+    nav.appendChild(a);
+  }
+  // Menú del teléfono (si ya se armó; si no, lo agrega armarMenuMovil).
+  linkInscripcionEnHoja(insc);
+
+  // Aviso en la home.
+  const slot = document.getElementById('inscripcion-slot');
+  if (slot && !slot.firstChild) {
+    slot.innerHTML =
+      '<section class="inscripcion" aria-label="Inscripción abierta">' +
+        `<span class="inscripcion-ico" aria-hidden="true">${ICONO_INSCRIPCION}</span>` +
+        '<div class="inscripcion-main">' +
+          '<div class="inscripcion-eyebrow">Inscripción abierta</div>' +
+          `<div class="inscripcion-titulo">${titulo}</div>` +
+          `<p class="inscripcion-texto">Anotate${cierre ? ' ' + escHtml(cierre) : ''}. Cada jugador se inscribe para la temporada, aunque haya jugado antes.</p>` +
+        '</div>' +
+        `<a class="inscripcion-cta" href="${escHtml(insc.url)}">Inscribirme</a>` +
+      '</section>';
+    slot.hidden = false;
+  }
+}
+
+(function cargarInscripcion() {
+  fetch('data/admin/inscripcion.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || d.abierta !== true || !d.torneo || typeof d.url !== 'string') return;
+      if (!/^https:\/\/|^http:\/\/localhost[:/]/.test(d.url)) return;
+      // Por si quedó guardado sin conexión después del cierre.
+      if (d.hasta && Date.parse(d.hasta) < Date.now()) return;
+      const mostrar = () => mostrarInscripcion(d);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostrar);
+      else mostrar();
+    })
+    .catch(() => {});
+})();
 
 // ============================================================
 // App en el teléfono: service worker + aviso "Instalá la app"

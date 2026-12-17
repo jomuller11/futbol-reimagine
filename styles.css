@@ -2498,3 +2498,94 @@ body.menu-abierto {
   .section-head .section-title { flex: 1 1 auto; max-width: 100%; }
   .section-head .section-link { white-space: nowrap; }
 }
+
+/* ============================================
+   INSCRIPCIÓN ABIERTA (aviso en la home + link en el menú)
+   Solo aparece mientras el admin recibe inscripciones.
+   ============================================ */
+.inscripcion {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--accent-light);
+  border: 0.5px solid var(--accent);
+  border-radius: var(--radius-xl);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.inscripcion-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.inscripcion-ico svg { width: 24px; height: 24px; }
+.inscripcion-main { flex: 1 1 260px; min-width: 0; }
+.inscripcion-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-dark);
+  margin-bottom: 2px;
+}
+.inscripcion-titulo {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.2px;
+}
+.inscripcion-texto {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.inscripcion-cta {
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.inscripcion-cta:hover { background: var(--accent-dark); }
+@media (max-width: 520px) {
+  .inscripcion { padding: 14px 16px; }
+  .inscripcion-cta { width: 100%; }
+}
+
+.nav a.nav-inscripcion {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+.nav a.nav-inscripcion:hover { background: var(--accent-dark); color: #fff; }
+
+.menu-grilla a.menu-inscripcion {
+  grid-column: 1 / -1;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+.menu-grilla a.menu-inscripcion .ico { color: #fff; }
+/* Con el link de inscripción, entre 861 y 1040 px el menú queda justo: se compacta. */
+@media (min-width: 861px) and (max-width: 1040px) {
+  .nav:has(.nav-inscripcion) a { padding: 8px 9px; white-space: nowrap; }
+  .nav:has(.nav-inscripcion) a.nav-inscripcion { padding: 8px 14px; margin-left: 2px; }
+  .header-inner:has(.nav-inscripcion) .brand-sub { display: none; }
+}
