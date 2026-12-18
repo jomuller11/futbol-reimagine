@@ -6,7 +6,7 @@
 // actualizan por detrás.
 // Al cambiar archivos del sitio, subir VERSION.
 // ============================================================
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = 'papifutbol-' + VERSION;
 
 const BASE = [
@@ -22,6 +22,7 @@ const BASE = [
   'palmares.html',
   'perfil.html',
   'styles.css',
+  'js/apariencia.js',
   'js/site.js',
   'js/bracket-logic.js',
   'data/torneo.js',
