@@ -113,7 +113,7 @@ img {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--surface) url('logo.png') center/contain no-repeat;
+  background: var(--surface) var(--logo, url('logo.png')) center/contain no-repeat;
   flex-shrink: 0;
 }
 
@@ -203,7 +203,7 @@ img {
   transform: translateY(-50%);
   width: 260px;
   height: 260px;
-  background: url('logo.png') center/contain no-repeat;
+  background: var(--logo, url('logo.png')) center/contain no-repeat;
   opacity: 0.08;
   pointer-events: none;
 }
@@ -2589,3 +2589,30 @@ body.menu-abierto {
   .nav:has(.nav-inscripcion) a.nav-inscripcion { padding: 8px 14px; margin-left: 2px; }
   .header-inner:has(.nav-inscripcion) .brand-sub { display: none; }
 }
+
+/* ============================================
+   IMAGEN DE LA TEMPORADA EN LOS BLOQUES AZULES
+   js/apariencia.js pone la clase con-img-* y la variable --img-* en <html>.
+   El degradé de arriba mantiene legible el texto blanco.
+   ============================================ */
+.hero > *, .bracket-header > * { position: relative; z-index: 1; }
+html.con-img-portada .hero::before,
+html.con-img-copa .bracket-header::before {
+  inset: 0;
+  transform: none;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  background:
+    var(--velo),
+    var(--hero-img) center / cover no-repeat;
+}
+/* En el celular el texto ocupa todo el ancho: velo más parejo. */
+.hero, .bracket-header { --velo: linear-gradient(90deg, color-mix(in srgb, var(--primary-dark) 92%, transparent), color-mix(in srgb, var(--primary-dark) 78%, transparent) 50%, color-mix(in srgb, var(--primary-dark) 45%, transparent)); }
+@media (max-width: 640px) {
+  .hero, .bracket-header { --velo: linear-gradient(90deg, color-mix(in srgb, var(--primary-dark) 88%, transparent), color-mix(in srgb, var(--primary-dark) 70%, transparent)); }
+}
+html.con-img-portada .hero { --hero-img: var(--img-portada); }
+html.con-img-copa .bracket-header { --hero-img: var(--img-copa); }
+html.con-img-portada .hero .btn-ghost,
+html.con-img-portada .hero-quick .q { background: color-mix(in srgb, var(--primary-dark) 55%, transparent); }
