@@ -21,8 +21,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Papi Fútbol">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="js/apariencia.js"></script>
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="js/apariencia.js?v=11"></script>
 </head>
 <body>
 
@@ -94,7 +94,7 @@
   <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
        redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
   <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
-  <script src="js/site.js"></script>
+  <script src="js/site.js?v=11"></script>
   <script>
     function renderEquipos(zonaNum, contenedorId) {
       const tabla = POSICIONES['zona' + zonaNum];

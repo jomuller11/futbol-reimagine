@@ -316,8 +316,24 @@ function mostrarInscripcion(insc) {
 // ============================================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // La app instalada casi nunca se recarga del todo (sobre todo en
+      // iPhone): al volver a ella, buscar si hay una versión nueva.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   });
+  // Si se instaló una versión nueva mientras la app estaba abierta, mostrarla.
+  // Solo si ya había una (la primera instalación no recarga) y una sola vez.
+  if (navigator.serviceWorker.controller) {
+    let recargada = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (recargada) return;
+      recargada = true;
+      location.reload();
+    });
+  }
 }
 
 let pedidoInstalar = null;
