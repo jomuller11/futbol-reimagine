@@ -1338,6 +1338,25 @@ a.ficha-team:hover .ficha-team-name {
   }
 }
 
+/* Celular: encabezado azul de la temporada, que en la app instalada sigue
+   por debajo de la hora y la batería (status bar "black-translucent"). */
+@media (max-width: 860px) {
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid var(--accent);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-dark) 25%, transparent);
+    color: #fff;
+  }
+  /* Solo arriba y abajo: los costados los pone .container. */
+  .header .header-inner { padding-top: 16px; padding-bottom: 16px; }
+  .header .brand-logo { box-shadow: 0 0 0 2px #fff; background-color: #fff; }
+  .header .brand-name { font-size: 18px; font-weight: 700; color: #fff; }
+  .header .brand-sub { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+  .header .mobile-toggle { color: #fff; font-size: 26px; border-radius: var(--radius-md); }
+  .header .mobile-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
 @media (max-width: 820px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
