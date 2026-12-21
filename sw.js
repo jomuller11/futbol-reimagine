@@ -8,7 +8,7 @@
 // (los teléfonos con un service worker viejo solo ven la versión
 // nueva si cambia la dirección del archivo).
 // ============================================================
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = 'papifutbol-' + VERSION;
 
 const BASE = [
@@ -23,10 +23,10 @@ const BASE = [
   'bracket.html',
   'palmares.html',
   'perfil.html',
-  'styles.css?v=11',
-  'js/apariencia.js?v=11',
-  'js/site.js?v=11',
-  'js/bracket-logic.js?v=11',
+  'styles.css?v=12',
+  'js/apariencia.js?v=12',
+  'js/site.js?v=12',
+  'js/bracket-logic.js?v=12',
   'data/torneo.js',
   'data/penales.js',
   'data/torneo-meta.json',
