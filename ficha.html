@@ -15,14 +15,14 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="icons/favicon-64.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0F3C5F">
+  <meta name="theme-color" content="#072849">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Papi Fútbol">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=12">
-  <script src="js/apariencia.js?v=12"></script>
+  <link rel="stylesheet" href="styles.css?v=13">
+  <script src="js/apariencia.js?v=13"></script>
   <style>
     .data-notice {
       background: var(--accent-light);
@@ -91,7 +91,7 @@
   <!-- Datos del torneo en curso: los publica el admin. Si no hay torneo en curso, el admin
        redirige a data/torneo.js (la última temporada guardada); si el admin no responde, se usa ese. -->
   <script src="data/admin/actual/torneo.js" onerror="document.write('<script src=&quot;data/torneo.js&quot;><\/script>')"></script>
-  <script src="js/site.js?v=12"></script>
+  <script src="js/site.js?v=13"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
     const fechaNum = parseInt(params.get('fecha')) || 5;

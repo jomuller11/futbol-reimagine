@@ -1342,7 +1342,9 @@ a.ficha-team:hover .ficha-team-name {
    por debajo de la hora y la batería (status bar "black-translucent"). */
 @media (max-width: 860px) {
   .header {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    /* El color de fondo (además del degradé) es el que toma el iPhone para la
+       franja de la hora: sin él, la tiñe con el crema de la página. */
+    background: var(--primary-dark) linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
     border-bottom: 3px solid var(--accent);
     border-radius: 0 0 18px 18px;
     box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-dark) 25%, transparent);
