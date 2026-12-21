@@ -1348,7 +1348,8 @@ a.ficha-team:hover .ficha-team-name {
     box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-dark) 25%, transparent);
     color: #fff;
   }
-  .header-inner { padding: 12px 0 14px; }
+  /* Solo arriba y abajo: los costados los pone .container. */
+  .header .header-inner { padding-top: 16px; padding-bottom: 16px; }
   .header .brand-logo { box-shadow: 0 0 0 2px #fff; background-color: #fff; }
   .header .brand-name { font-size: 18px; font-weight: 700; color: #fff; }
   .header .brand-sub { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
