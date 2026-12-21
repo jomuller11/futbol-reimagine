@@ -31,7 +31,7 @@
       if (k !== 'logo') html.classList.toggle('con-img-' + k, ok);
     });
     var barra = document.querySelector('meta[name="theme-color"]');
-    if (barra && /^#[0-9A-F]{6}$/.test(colores.primary)) barra.content = colores.primary;
+    if (barra && /^#[0-9A-F]{6}$/.test(colores.primaryDark)) barra.content = colores.primaryDark;
   }
 
   var guardada = null;
